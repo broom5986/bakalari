@@ -1,0 +1,11 @@
+{
+  "name": "Bakaláři – Známky a rozvrh",
+  "short_name": "Bakaláři",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121318",
+  "theme_color": "#4355b9",
+  "lang": "cs",
+  "icons": [{ "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}

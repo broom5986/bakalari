@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#4355b9" />
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/x-icon" href="/bakalari-predvidac/icons/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -159,6 +160,7 @@ main{max-width:960px;margin:0 auto;padding:8px 16px 96px}
 dialog.dlg{border:0;border-radius:28px;background:var(--sc-high);color:var(--on-surface);padding:24px;width:min(560px,calc(100% - 32px))}
 dialog.dlg::backdrop{background:var(--scrim)}
 
+.stale{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-radius:12px;background:var(--tertiary-c);color:var(--on-tertiary-c);margin-bottom:16px}
 .snack{position:fixed;left:50%;bottom:16px;z-index:70;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);
        background:light-dark(#303034,#e3e1e9);color:light-dark(#f2f0f4,#303034);padding:14px 16px;border-radius:4px;box-shadow:var(--e3)}
 .snack.show{opacity:1;transform:translate(-50%,0)}
@@ -266,6 +268,14 @@ let session = store.get();
 // úklid po staré verzi (ukládala jen access token bez refresh tokenu)
 ['bk_token'].forEach(k=>{ localStorage.removeItem(k); sessionStorage.removeItem(k); });
 
+/* Offline cache: každý záznam má časovou značku, aby šlo ukázat, jak je starý */
+function cacheSet(key,data){ try{ localStorage.setItem(key,JSON.stringify({t:Date.now(),data})); }catch{} }
+function cacheGet(key){ try{ const v=JSON.parse(localStorage.getItem(key)||'null'); return v&&v.data?v:null; }catch{ return null; } }
+function clearCaches(){ Object.keys(localStorage).filter(k=>k.startsWith('bk_tt:')||k==='bk_cache_marks').forEach(k=>localStorage.removeItem(k)); }
+function staleChip(t){
+  return h('div',{class:'stale',role:'status'},h('b',{},'Offline'),
+    'Bakaláři teď nejsou dostupné, zobrazuji data uložená '+new Date(t).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'.');
+}
 class AuthError extends Error{}
 async function tokenRequest(host, params){
   const r = await fetch(host+'/api/login',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
@@ -343,7 +353,7 @@ const gradeLabel = g => Number.isInteger(g)?String(g):(Math.floor(g)+'-');
 const wavg = items => { let s=0,w=0; for(const i of items){ if(!isNaN(i.g)&&i.w>0){ s+=i.g*i.w; w+=i.w; } } return {s,w,avg:w?s/w:NaN}; };
 function gradeEl(text, g, big){ const e=h('div',{class:'g'+(big?' big':'')+(isNaN(g)?' none':'')},text); if(!isNaN(g)) e.style.setProperty('--h',Math.round(140-(g-1)*35)); return e; }
 
-const Marks = { subjects:null, sims:[], over:{}, editing:null, pick:{g:'1',w:3,t:2} };
+const Marks = { subjects:null, at:null, sims:[], over:{}, editing:null, pick:{g:'1',w:3,t:2} };
 try{ Marks.sims = JSON.parse(localStorage.getItem('bk_sim')||'[]'); }catch{}
 try{ Marks.over = JSON.parse(localStorage.getItem('bk_over')||'{}'); }catch{}
 const saveOver = () => localStorage.setItem('bk_over',JSON.stringify(Marks.over));
@@ -361,17 +371,14 @@ function normalizeMarks(data){
 }
 async function loadMarks(force){
   if(Marks.subjects && !force) return;
-  const key='bk_cache_marks';
   try{
     const data = await api('/api/3/marks');
-    localStorage.setItem(key,JSON.stringify(data));
-    Marks.subjects = normalizeMarks(data);
+    cacheSet('bk_cache_marks',data);
+    Marks.subjects = normalizeMarks(data); Marks.at=null;
   }catch(e){
-    if(e instanceof AuthError && session===null) throw e;
-    const cached = localStorage.getItem(key);
-    if(!cached) throw e;
-    Marks.subjects = normalizeMarks(JSON.parse(cached));
-    snack('Offline – zobrazuji naposledy uložené známky');
+    if(!session) throw e;
+    const c = cacheGet('bk_cache_marks'); if(!c) throw e;
+    Marks.subjects = normalizeMarks(c.data); Marks.at=c.t;
   }
 }
 const simsFor = name => Marks.sims.filter(x=>x.subject===name).map(x=>({...x,g:parseGrade(x.value),w:x.weight,sim:true}));
@@ -393,6 +400,7 @@ function subjectList(){
   const valid = rows.filter(r=>!isNaN(r.avg));
   const total = valid.length ? valid.reduce((a,r)=>a+r.avg,0)/valid.length : NaN;
   return h('div',{class:'stack'},
+    Marks.at&&staleChip(Marks.at),
     h('div',{class:'card filled row'},gradeEl(fmt(total),total,true),
       h('div',{},h('div',{class:'title'},'Průměr ze všech předmětů'),h('div',{class:'muted'},valid.length+' předmětů s průměrem'))),
     h('div',{class:'grid'}, rows.map(({s,avg})=>
@@ -477,6 +485,7 @@ function subjectDetail(subj){
   if(!real.length&&!sims.length) list.append(h('div',{class:'empty'},'Zatím žádné známky.'));
 
   const el = h('div',{class:'stack'},
+    Marks.at&&staleChip(Marks.at),
     h('button',{class:'btn text',onclick:()=>{location.hash='#/marks';}},icon('back'),'Všechny předměty'),
     h('div',{class:'kpis'},
       h('div',{class:'card filled'},h('div',{class:'label muted'},'Aktuální průměr'),h('div',{class:'display'},fmt(a0.avg))),
@@ -520,17 +529,36 @@ const mins = t => { const [h,m]=String(t||'0:0').split(':'); return +h*60+ +m; }
 
 async function loadTt(){
   const key = Tt.mode==='actual' ? 'a:'+iso(Tt.start) : 'p';
-  if(Tt.cache.has(key)) return Tt.cache.get(key);
-  let data;
+  const hit = Tt.cache.get(key);
+  if(hit && Date.now()-hit.t<3e5) return {data:hit.data,at:null};
   try{
-    data = await api(Tt.mode==='actual' ? '/api/3/timetable/actual?date='+iso(Tt.start) : '/api/3/timetable/permanent');
-    try{ localStorage.setItem('bk_tt:'+key,JSON.stringify(data)); }catch{}
+    const data = await api(Tt.mode==='actual' ? '/api/3/timetable/actual?date='+iso(Tt.start) : '/api/3/timetable/permanent');
+    cacheSet('bk_tt:'+key,data); Tt.cache.set(key,{data,t:Date.now()});
+    return {data,at:null};
   }catch(e){
     if(!session) throw e;
-    const c=localStorage.getItem('bk_tt:'+key); if(!c) throw e;
-    data=JSON.parse(c); snack('Offline – zobrazuji uložený rozvrh');
+    const c=cacheGet('bk_tt:'+key); if(!c) throw e;
+    return {data:c.data,at:c.t};
   }
-  Tt.cache.set(key,data); return data;
+}
+/* Předběžné stažení: aktuální týden + 4 další, stálý rozvrh a známky → fungují offline */
+let prefetching=false, lastPrefetch=0;
+async function prefetch(){
+  if(prefetching||!session||navigator.onLine===false) return;
+  prefetching=true; lastPrefetch=Date.now();
+  try{
+    const base=mondayOf(new Date()), jobs=[];
+    for(let i=-1;i<=4;i++){ const d=iso(addDays(base,i*7)); jobs.push(['a:'+d,'/api/3/timetable/actual?date='+d]); }
+    jobs.push(['p','/api/3/timetable/permanent']);
+    for(const [k,path] of jobs.sort((x,y)=>(x[0]===('a:'+iso(base))?-1:0)-(y[0]===('a:'+iso(base))?-1:0))){
+      const m=Tt.cache.get(k); if(m&&Date.now()-m.t<3e5) continue;
+      try{ const d=await api(path); cacheSet('bk_tt:'+k,d); Tt.cache.set(k,{data:d,t:Date.now()}); }
+      catch(e){ if(!session||e.name==='TypeError') break; }
+    }
+    if(!Marks.subjects){ try{ cacheSet('bk_cache_marks',await api('/api/3/marks')); }catch{} }
+    const old=iso(addDays(base,-14));   // úklid starých týdnů
+    Object.keys(localStorage).filter(k=>/^bk_tt:a:\d{4}-\d\d-\d\d$/.test(k)&&k.slice(6)<'a:'+old).forEach(k=>localStorage.removeItem(k));
+  }finally{ prefetching=false; }
 }
 function indexTt(d){
   const m=a=>Object.fromEntries((a||[]).map(x=>[x.Id,x]));
@@ -597,6 +625,7 @@ function lessonDialog(L){
     L.badge&&h('div',{class:'card',style:'margin-top:12px;border:0;background:var('+(L.cls==='rm'?'--error-c':'--tertiary-c')+')'},
       h('b',{},L.badgeName),L.ch?.Description&&h('div',{},L.ch.Description)),
     h('div',{class:'stack',style:'margin-top:16px'},rows.map(([k,v])=>h('div',{},h('div',{class:'label muted'},k),h('div',{},v)))),
+    h('details',{style:'margin-top:16px'},h('summary',{class:'label muted',style:'cursor:pointer'},'Technické údaje'),h('pre',{style:'white-space:pre-wrap;font-size:11px;overflow:auto;max-height:200px'},JSON.stringify(L.a,null,1))),
     h('div',{class:'row',style:'justify-content:flex-end;margin-top:24px'},h('button',{class:'btn text',onclick:()=>dlg.close()},'Zavřít')));
   dlg.showModal();
 }
@@ -622,8 +651,8 @@ async function timetableView(root){
   const my=++Tt.seq, content=h('div',{class:'empty'},'Načítám rozvrh…');
   root.replaceChildren(ttToolbar(root),content);
   busy(true);
-  let data;
-  try{ data=await loadTt(); }
+  let data,res;
+  try{ res=await loadTt(); data=res.data; }
   catch(e){ busy(false); if(my===Tt.seq&&session) content.replaceChildren('Nepodařilo se načíst rozvrh: '+e.message,h('p',{},h('button',{class:'btn tonal',onclick:()=>reloadCurrent()},'Zkusit znovu'))); return; }
   busy(false); if(my!==Tt.seq) return;
   const I=indexTt(data), days=(data.Days||[]).filter(d=>d.DayType!=='Weekend');
@@ -633,7 +662,7 @@ async function timetableView(root){
   const cyc=Tt.mode==='permanent'&&(data.Cycles||[]).length>1?h('div',{class:'chips',style:'margin-bottom:16px'},
     [['','Všechny týdny'],...data.Cycles.map(c=>[c.Id,c.Name||c.Abbrev])].map(([v,l])=>
       h('button',{class:'chip','aria-pressed':String(Tt.cycle===v),onclick:()=>{Tt.cycle=v;timetableView(root);}},l))):null;
-  content.replaceChildren(...[cyc, days.length?(Tt.view==='grid'&&hours.length?ttGrid(I,days,hours):ttList(I,days)):h('div',{class:'empty'},'Pro tento týden není rozvrh.')].filter(Boolean));
+  content.replaceChildren(...[res.at&&staleChip(res.at),cyc, days.length?(Tt.view==='grid'&&hours.length?ttGrid(I,days,hours):ttList(I,days)):h('div',{class:'empty'},'Pro tento týden není rozvrh.')].filter(Boolean));
   content.className='';
 }
 
@@ -671,7 +700,7 @@ function closeDrawer(){ $('drawer').classList.remove('open'); $('scrim').hidden=
 window.addEventListener('hashchange',route);
 $('menuBtn').append(icon('menu')); $('menuBtn').onclick=openDrawer; $('scrim').onclick=closeDrawer;
 $('reloadBtn').append(icon('refresh')); $('reloadBtn').onclick=reloadCurrent;
-$('logoutBtn').append(icon('logout'),'Odhlásit'); $('logoutBtn').onclick=()=>endSession('Odhlášeno');
+$('logoutBtn').append(icon('logout'),'Odhlásit'); $('logoutBtn').onclick=()=>{ clearCaches(); endSession('Odhlášeno'); };
 
 // motiv: auto → světlý → tmavý
 const themes=['auto','light','dark'], tNames={auto:'Automaticky',light:'Světlý',dark:'Tmavý'};
@@ -707,8 +736,11 @@ async function doLogin(){
     const H=normHost(host);
     const d = await tokenRequest(H,{grant_type:'password',username:user,password:pass});
     saveTokens(H,d,user); localStorage.setItem('bk_host',H);
+    const who=(H+'|'+user).toLowerCase();
+    if(localStorage.getItem('bk_user')!==who){ clearCaches(); Marks.sims=[]; Marks.over={}; saveSims(); saveOver(); }  // jiný uživatel = čistý start
+    localStorage.setItem('bk_user',who);
     $('lPass').value=''; Marks.subjects=null;
-    location.hash='#/marks'; route(); snack('Přihlášeno');
+    location.hash='#/marks'; route(); snack('Přihlášeno'); prefetch();
   }catch(e){
     err.textContent = e instanceof AuthError ? e.message : (e.name==='TypeError'?'Server se nepodařilo kontaktovat. Zkontroluj adresu školy a připojení.':e.message);
     err.hidden=false;
@@ -720,6 +752,10 @@ $('lHost').value = localStorage.getItem('bk_host')||'';
 
 /* Start */
 route();
+setTimeout(prefetch,1500);
+window.addEventListener('online',()=>prefetch());
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&Date.now()-lastPrefetch>30*60*1000) prefetch(); });
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
