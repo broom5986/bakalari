@@ -128,6 +128,37 @@ main{max-width:960px;margin:0 auto;padding:8px 16px 96px}
 .menu button:hover{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
 .menu small{display:block;color:var(--on-surface-v)}
 
+/* ===== Rozvrh ===== */
+:root{--ok:light-dark(#3a7d0a,#8fd44a)}
+.seg{display:inline-flex;border:1px solid var(--outline);border-radius:20px;overflow:hidden}
+.seg button{border:0;background:none;height:40px;padding:0 16px;cursor:pointer;font-weight:500;color:var(--on-surface-v)}
+.seg button+button{border-left:1px solid var(--outline)}
+.seg button[aria-pressed=true]{background:var(--secondary-c);color:var(--on-secondary-c)}
+.tt-scroll{overflow-x:auto;margin:0 -16px;padding:0 16px 8px}
+.tt{display:grid;grid-template-columns:52px repeat(var(--cols),minmax(104px,1fr));gap:4px;min-width:calc(52px + var(--cols)*108px)}
+.th{display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:12px}
+.th.cur{background:var(--primary-c);color:var(--on-primary-c)}
+.dl{position:sticky;left:0;z-index:2;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px}
+.dl.today{color:var(--primary)}
+.tc{display:flex;flex-direction:column;gap:4px;min-height:84px;background:var(--sc-low);border-radius:12px;padding:2px}
+.lesson{position:relative;flex:1;display:grid;grid-template:"g r" auto "s s" 1fr "t t" auto/1fr auto;align-items:center;min-height:76px;padding:4px 6px;text-align:center;cursor:pointer;
+  border:2px solid transparent;border-radius:10px;background:var(--secondary-c);color:var(--on-secondary-c)}
+.lesson .lg{grid-area:g;text-align:left;font-size:11px;opacity:.8}.lesson .lr{grid-area:r;font-size:11px;opacity:.8}
+.lesson .ls{grid-area:s;font-size:18px;font-weight:500}.lesson .lt{grid-area:t;font-size:12px;opacity:.85}
+.cb{position:absolute;left:4px;bottom:4px;width:18px;height:18px;border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--cbg,var(--primary));color:var(--surface)}
+.sub{border-color:var(--error)!important;--cbg:var(--error)}
+.add{border-color:var(--ok)!important;--cbg:var(--ok)}
+.room{border-color:var(--primary)!important;--cbg:var(--primary)}
+.lesson.rm{background:transparent;border:2px dashed var(--error);--cbg:var(--error)}
+.off{display:grid;place-items:center;min-height:56px;border-radius:12px;background:var(--sc);color:var(--on-surface-v)}
+.lrow{width:100%;text-align:left;background:none;border:0;cursor:pointer;border-radius:12px}
+.lrow:hover{background:color-mix(in srgb,var(--on-surface) 6%,transparent)}
+.lrow .hr{width:48px;display:flex;flex-direction:column;align-items:center;flex:none}
+.lrow.rm .title{text-decoration:line-through}
+.card.today{border-color:var(--primary);border-width:2px}
+dialog.dlg{border:0;border-radius:28px;background:var(--sc-high);color:var(--on-surface);padding:24px;width:min(560px,calc(100% - 32px))}
+dialog.dlg::backdrop{background:var(--scrim)}
+
 .snack{position:fixed;left:50%;bottom:16px;z-index:70;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);
        background:light-dark(#303034,#e3e1e9);color:light-dark(#f2f0f4,#303034);padding:14px 16px;border-radius:4px;box-shadow:var(--e3)}
 .snack.show{opacity:1;transform:translate(-50%,0)}
@@ -208,6 +239,8 @@ const ICONS = {
   mail:'M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z',
   edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
   undo:'M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z',
+  prev:'M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z',
+  next:'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
   theme:'M12 3a9 9 0 100 18 9 9 0 000-18zm0 16V5a7 7 0 010 14z'
 };
 function icon(name){
@@ -469,10 +502,144 @@ function subjectDetail(subj){
   return el;
 }
 
+
+/* =====================================================================
+   3b) Modul ROZVRH  (/api/3/timetable/actual, /permanent)
+   ===================================================================== */
+const Tt = { mode:'actual', start:null, cycle:'', seq:0, cache:new Map(), view:localStorage.getItem('bk_tt_view')||(innerWidth<700?'list':'grid') };
+const DAYS=['Po','Út','St','Čt','Pá','So','Ne'], DAYS_L=['Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota','Neděle'];
+const CH = { Removed:['O','Odpadlá hodina','rm'], Canceled:['A','Absence třídy','rm'], Added:['N','Přidaná hodina','add'],
+             Substitution:['S','Suplování','sub'], RoomChanged:['M','Změna místnosti','room'] };
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dd = s => { const [y,m,d]=String(s).slice(0,10).split('-'); return new Date(+y,+m-1,+d); };
+const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+const mondayOf = d => addDays(new Date(d.getFullYear(),d.getMonth(),d.getDate()), -((d.getDay()+6)%7));
+const shortDate = d => d.getDate()+'. '+(d.getMonth()+1)+'.';
+const mins = t => { const [h,m]=String(t||'0:0').split(':'); return +h*60+ +m; };
+
+async function loadTt(){
+  const key = Tt.mode==='actual' ? 'a:'+iso(Tt.start) : 'p';
+  if(Tt.cache.has(key)) return Tt.cache.get(key);
+  let data;
+  try{
+    data = await api(Tt.mode==='actual' ? '/api/3/timetable/actual?date='+iso(Tt.start) : '/api/3/timetable/permanent');
+    try{ localStorage.setItem('bk_tt:'+key,JSON.stringify(data)); }catch{}
+  }catch(e){
+    if(!session) throw e;
+    const c=localStorage.getItem('bk_tt:'+key); if(!c) throw e;
+    data=JSON.parse(c); snack('Offline – zobrazuji uložený rozvrh');
+  }
+  Tt.cache.set(key,data); return data;
+}
+function indexTt(d){
+  const m=a=>Object.fromEntries((a||[]).map(x=>[x.Id,x]));
+  return {d,subj:m(d.Subjects),teach:m(d.Teachers),room:m(d.Rooms),grp:m(d.Groups),
+          hours:Object.fromEntries((d.Hours||[]).map((h,i)=>[h.Id,{...h,i}]))};
+}
+const atomsOf = dy => (dy.Atoms||[]).filter(a=>Tt.mode!=='permanent'||!Tt.cycle||!(a.CycleIds||[]).length||a.CycleIds.includes(Tt.cycle));
+function lessonInfo(I,day,hour,a){
+  const ch=a.Change, t=ch?.ChangeType, c=t?(CH[t]||['!',t,'sub']):null, g=(a.GroupIds||[]).map(id=>I.grp[id]).filter(Boolean);
+  return { day,hour,a,ch,cls:c?c[2]:'',badge:c?c[0]:'',badgeName:c?c[1]:'',
+    subj:I.subj[a.SubjectId],teacher:I.teach[a.TeacherId],room:I.room[a.RoomId],grp:g,hw:(a.HomeworkIds||[]).length,
+    gAbbr:g.map(x=>x.Abbrev).sort((p,q)=>q.length-p.length)[0]||'' };
+}
+const dayOff = dy => dy.DayDescription || ({Holiday:'Prázdniny',Celebration:'Státní svátek',DirectorDay:'Ředitelské volno'})[dy.DayType] || 'Volno';
+const isOff = dy => dy.DayType && dy.DayType!=='WorkDay' && !atomsOf(dy).length;
+const dayLabel = dy => Tt.mode==='actual'&&dy.Date ? shortDate(dd(dy.Date)) : '';
+
+function tile(L){
+  return h('button',{class:'lesson '+L.cls,onclick:()=>lessonDialog(L),'aria-label':(L.subj?.Name||'Hodina')+(L.badgeName?' – '+L.badgeName:'')},
+    h('span',{class:'lg'},L.gAbbr),h('span',{class:'lr'},L.room?.Abbrev||''),
+    h('span',{class:'ls'},L.subj?.Abbrev||(L.cls==='rm'?'':'?')),h('span',{class:'lt'},L.teacher?.Abbrev||''),
+    L.badge&&h('span',{class:'cb'},L.badge));
+}
+function ttGrid(I,days,hours){
+  const now=new Date(), today=iso(now), nm=now.getHours()*60+now.getMinutes(), actual=Tt.mode==='actual';
+  const grid=h('div',{class:'tt',style:'--cols:'+hours.length});
+  const inWeek = actual && days.some(d=>d.Date&&d.Date.slice(0,10)===today);
+  grid.append(h('div',{}));
+  hours.forEach(hr=>grid.append(h('div',{class:'th'+(inWeek&&nm>=mins(hr.BeginTime)&&nm<mins(hr.EndTime)?' cur':'')},
+    h('b',{},hr.Caption),h('span',{class:'label'},hr.BeginTime+'–'+hr.EndTime))));
+  days.forEach(dy=>{
+    const isToday = actual&&dy.Date&&dy.Date.slice(0,10)===today;
+    grid.append(h('div',{class:'dl'+(isToday?' today':'')},h('b',{},DAYS[dy.DayOfWeek-1]),h('span',{class:'label'},dayLabel(dy))));
+    if(isOff(dy)){ grid.append(h('div',{class:'off',style:'grid-column:span '+hours.length},dayOff(dy))); return; }
+    const as=atomsOf(dy);
+    hours.forEach(hr=>grid.append(h('div',{class:'tc'},as.filter(a=>a.HourId===hr.Id).map(a=>tile(lessonInfo(I,dy,hr,a))))));
+  });
+  return h('div',{class:'tt-scroll'},grid);
+}
+function ttList(I,days){
+  const today=iso(new Date());
+  return h('div',{class:'stack'},days.map(dy=>{
+    const as=atomsOf(dy).filter(a=>I.hours[a.HourId]).sort((a,b)=>I.hours[a.HourId].i-I.hours[b.HourId].i);
+    const isToday=Tt.mode==='actual'&&dy.Date&&dy.Date.slice(0,10)===today;
+    return h('div',{class:'card'+(isToday?' today':'')},
+      h('div',{class:'title',style:'margin-bottom:8px'},DAYS_L[dy.DayOfWeek-1]+(dayLabel(dy)?' '+dayLabel(dy):'')),
+      isOff(dy)?h('div',{class:'muted'},dayOff(dy)):!as.length?h('div',{class:'muted'},'Žádné hodiny'):
+      as.map(a=>{ const L=lessonInfo(I,dy,I.hours[a.HourId],a);
+        return h('button',{class:'li lrow '+L.cls,onclick:()=>lessonDialog(L)},
+          h('div',{class:'hr'},h('b',{},L.hour.Caption),h('span',{class:'label muted'},L.hour.BeginTime)),
+          h('div',{class:'txt'},h('div',{class:'title'},L.subj?.Name||L.subj?.Abbrev||'Hodina'),
+            h('div',{class:'muted'},[L.teacher?.Name,L.room&&('učebna '+L.room.Abbrev),L.grp.length&&L.gAbbr].filter(Boolean).join(' · '))),
+          L.badge&&h('span',{class:'badge t'},L.badgeName)); }));
+  }));
+}
+let dlg;
+function lessonDialog(L){
+  if(!dlg){ dlg=h('dialog',{class:'dlg'}); dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); }); document.body.append(dlg); }
+  const when = L.hour.Caption+'. hodina · '+L.hour.BeginTime+'–'+L.hour.EndTime+(Tt.mode==='actual'&&L.day.Date?' · '+DAYS_L[L.day.DayOfWeek-1]+' '+shortDate(dd(L.day.Date)):'');
+  const rows=[['Učitel',L.teacher?.Name],['Učebna',L.room&&(L.room.Abbrev+(L.room.Name?' – '+L.room.Name:''))],
+    ['Skupina',L.grp.map(g=>g.Name||g.Abbrev).join(', ')],['Čas',when],['Téma hodiny',L.a.Theme],['Domácí úkoly',L.hw?String(L.hw):'']].filter(r=>r[1]);
+  dlg.replaceChildren(
+    h('div',{class:'headline'},L.subj?.Name||'Hodina'),
+    L.badge&&h('div',{class:'card',style:'margin-top:12px;border:0;background:var('+(L.cls==='rm'?'--error-c':'--tertiary-c')+')'},
+      h('b',{},L.badgeName),L.ch?.Description&&h('div',{},L.ch.Description)),
+    h('div',{class:'stack',style:'margin-top:16px'},rows.map(([k,v])=>h('div',{},h('div',{class:'label muted'},k),h('div',{},v)))),
+    h('div',{class:'row',style:'justify-content:flex-end;margin-top:24px'},h('button',{class:'btn text',onclick:()=>dlg.close()},'Zavřít')));
+  dlg.showModal();
+}
+
+function ttToolbar(root){
+  const re=()=>timetableView(root);
+  const seg=(opts,cur,on)=>h('div',{class:'seg'},opts.map(([v,l])=>h('button',{'aria-pressed':String(cur===v),onclick:()=>on(v)},l)));
+  const wk=Tt.mode==='actual', diff=Math.round((Tt.start-mondayOf(new Date()))/6048e5);
+  const rel={'-1':'Minulý týden','0':'Tento týden','1':'Příští týden'}[diff];
+  return h('div',{class:'row sb',style:'margin-bottom:16px'},
+    seg([['actual','Týden'],['permanent','Stálý']],Tt.mode,v=>{Tt.mode=v;re();}),
+    wk&&h('div',{class:'row',style:'gap:0'},
+      h('button',{class:'icon-btn','aria-label':'Předchozí týden',onclick:()=>{Tt.start=addDays(Tt.start,-7);re();}},icon('prev')),
+      h('div',{style:'text-align:center;min-width:150px'},h('div',{class:'title'},rel||'Týden'),h('div',{class:'label muted'},shortDate(Tt.start)+' – '+shortDate(addDays(Tt.start,4)))),
+      h('button',{class:'icon-btn','aria-label':'Další týden',onclick:()=>{Tt.start=addDays(Tt.start,7);re();}},icon('next')),
+      diff!==0&&h('button',{class:'btn text',onclick:()=>{Tt.start=null;initTtStart();re();}},'Dnes')),
+    seg([['grid','Mřížka'],['list','Seznam']],Tt.view,v=>{Tt.view=v;localStorage.setItem('bk_tt_view',v);re();}));
+}
+function initTtStart(){ if(Tt.start) return; const n=new Date(); let m=mondayOf(n); if(n.getDay()===0||n.getDay()===6) m=addDays(m,7); Tt.start=m; }
+
+async function timetableView(root){
+  initTtStart();
+  const my=++Tt.seq, content=h('div',{class:'empty'},'Načítám rozvrh…');
+  root.replaceChildren(ttToolbar(root),content);
+  busy(true);
+  let data;
+  try{ data=await loadTt(); }
+  catch(e){ busy(false); if(my===Tt.seq&&session) content.replaceChildren('Nepodařilo se načíst rozvrh: '+e.message,h('p',{},h('button',{class:'btn tonal',onclick:()=>reloadCurrent()},'Zkusit znovu'))); return; }
+  busy(false); if(my!==Tt.seq) return;
+  const I=indexTt(data), days=(data.Days||[]).filter(d=>d.DayType!=='Weekend');
+  const used=new Set(); days.forEach(dy=>atomsOf(dy).forEach(a=>used.add(a.HourId)));
+  const all=data.Hours||[], idx=all.map((x,i)=>used.has(x.Id)?i:-1).filter(i=>i>=0);
+  const hours=idx.length?all.slice(Math.min(...idx),Math.max(...idx)+1):[];
+  const cyc=Tt.mode==='permanent'&&(data.Cycles||[]).length>1?h('div',{class:'chips',style:'margin-bottom:16px'},
+    [['','Všechny týdny'],...data.Cycles.map(c=>[c.Id,c.Name||c.Abbrev])].map(([v,l])=>
+      h('button',{class:'chip','aria-pressed':String(Tt.cycle===v),onclick:()=>{Tt.cycle=v;timetableView(root);}},l))):null;
+  content.replaceChildren(...[cyc, days.length?(Tt.view==='grid'&&hours.length?ttGrid(I,days,hours):ttList(I,days)):h('div',{class:'empty'},'Pro tento týden není rozvrh.')].filter(Boolean));
+  content.className='';
+}
+
 registerModule({id:'marks',title:'Známky',icon:'star',render:marksView,ready:true,
   reload:()=>{ Marks.subjects=null; }});
-registerModule({id:'timetable',title:'Rozvrh',icon:'cal',ready:false,
-  render:placeholder('Rozvrh',['/api/3/timetable/actual?date=YYYY-MM-DD','/api/3/timetable/permanent'])});
+registerModule({id:'timetable',title:'Rozvrh',icon:'cal',render:timetableView,ready:true,reload:()=>Tt.cache.clear()});
 registerModule({id:'komens',title:'Komens',icon:'mail',ready:false,
   render:placeholder('Komens',['/api/3/komens/messages/received','/api/3/komens/messages/noticeboard'])});
 // Další nápady: absence (/api/3/absence/student), domácí úkoly (/api/3/homeworks),
