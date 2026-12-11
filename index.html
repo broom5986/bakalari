@@ -113,6 +113,9 @@ svg.ic{width:24px;height:24px;fill:currentColor;flex:none}
 .nav:hover{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
 .nav[aria-current=page]{background:var(--secondary-c);color:var(--on-secondary-c)}
 .nav .soon{margin-left:auto;font-size:11px;opacity:.7}
+.drawer{overflow-y:auto}
+button.nav{width:100%;border:0;background:none;cursor:pointer;text-align:left;font:inherit;font-weight:500}
+.foot .nav{height:48px}
 .drawer .foot{margin-top:auto;padding:12px 4px 0;border-top:1px solid var(--outline-v)}
 main{max-width:960px;margin:0 auto;padding:8px 16px 96px}
 @media(min-width:900px){
@@ -175,17 +178,17 @@ code{background:var(--sc-high);padding:2px 6px;border-radius:4px;font-size:13px}
 <!-- Přihlášení -->
 <div id="login" hidden>
   <div class="card filled stack">
-    <div><div class="headline">Bakaláři</div><div class="muted">Přihlas se svými údaji do systému Bakaláři.</div></div>
+    <div><div class="headline">Bakaláři</div><div class="muted" data-i18n="loginSub"></div></div>
     <div class="field" style="margin-bottom:0">
       <input id="lHost" placeholder=" " autocomplete="url" data-protonpass-ignore="true" />
-      <label for="lHost">Škola (název nebo adresa)</label>
+      <label for="lHost" data-i18n="school"></label>
       <div id="menu" class="menu" hidden></div>
     </div>
-    <div class="field" style="margin-bottom:0"><input id="lUser" placeholder=" " autocomplete="username" /><label for="lUser">Uživatelské jméno</label></div>
-    <div class="field" style="margin-bottom:0"><input id="lPass" type="password" placeholder=" " autocomplete="current-password" /><label for="lPass">Heslo</label></div>
+    <div class="field" style="margin-bottom:0"><input id="lUser" placeholder=" " autocomplete="username" /><label for="lUser" data-i18n="user"></label></div>
+    <div class="field" style="margin-bottom:0"><input id="lPass" type="password" placeholder=" " autocomplete="current-password" /><label for="lPass" data-i18n="pass"></label></div>
     <div id="lErr" class="label" style="color:var(--error)" hidden></div>
-    <button id="lBtn" class="btn filled" style="width:100%">Přihlásit se</button>
-    <div class="label muted">Heslo se neukládá, uchovává se jen přihlašovací token.</div>
+    <button id="lBtn" class="btn filled" style="width:100%" data-i18n="signIn"></button>
+    <div class="label muted" data-i18n="loginNote"></div>
   </div>
 </div>
 
@@ -197,16 +200,15 @@ code{background:var(--sc-high);padding:2px 6px;border-radius:4px;font-size:13px}
     <nav id="nav"></nav>
     <div class="foot">
       <div class="li" style="min-height:56px"><div class="txt"><div class="title" id="whoUser">—</div><div class="muted label" id="whoHost"></div></div></div>
-      <div class="row" style="padding:0 4px">
-        <button id="themeBtn" class="btn text" title="Změnit motiv"></button>
-        <button id="logoutBtn" class="btn text" style="margin-left:auto" title="Odhlásit se"></button>
-      </div>
+      <button id="themeBtn" class="nav" type="button"></button>
+      <button id="langBtn" class="nav" type="button"></button>
+      <button id="logoutBtn" class="nav" type="button"></button>
     </div>
   </aside>
   <header class="bar">
     <button id="menuBtn" class="icon-btn" aria-label="Menu"></button>
-    <h1 id="pageTitle">Známky</h1>
-    <button id="reloadBtn" class="icon-btn" aria-label="Obnovit" title="Obnovit"></button>
+    <h1 id="pageTitle"></h1>
+    <button id="reloadBtn" class="icon-btn" data-i18n-aria="refresh"></button>
   </header>
   <main id="main"></main>
 </div>
@@ -218,6 +220,88 @@ code{background:var(--sc-high);padding:2px 6px;border-radius:4px;font-size:13px}
    0) Pomocné funkce
    ===================================================================== */
 const $ = id => document.getElementById(id);
+
+/* =====================================================================
+   i18n – čeština / English (jazyk se pozná z prohlížeče, jde přepnout v menu)
+   ===================================================================== */
+const plCs=(n,a,b,c)=>n===1?a:(n>=2&&n<=4?b:c);
+const I18N={
+cs:{
+ appTitle:'Bakaláři – Známky a rozvrh', loginSub:'Přihlas se svými údaji do systému Bakaláři.', school:'Škola (název nebo adresa)',
+ user:'Uživatelské jméno', pass:'Heslo', signIn:'Přihlásit se', loginNote:'Heslo se neukládá, uchovává se jen přihlašovací token.',
+ refresh:'Obnovit', signOut:'Odhlásit', themeTitle:'Změnit motiv', langLbl:'Jazyk: Čeština',
+ themeLbl:n=>'Motiv: '+({auto:'automaticky',light:'světlý',dark:'tmavý'})[n],
+ loggedOut:'Odhlášeno', loggedIn:'Přihlášeno', signedUser:'Přihlášen',
+ sessExpired:'Přihlášení vypršelo, přihlas se prosím znovu.', notLoggedIn:'Nepřihlášen',
+ serverErr:s=>'Chyba serveru ('+s+')', httpErr:(s,x)=>'Chyba '+s+' '+x,
+ staleB:'Offline', staleT:d=>'Bakaláři teď nejsou dostupné, zobrazuji data uložená '+d+'.',
+ soonText:'Tento modul se připravuje.', uses:'Použije: ', soon:'brzy', mMarks:'Známky', mTimetable:'Rozvrh', mKomens:'Komens',
+ loadMarksFail:m=>'Nepodařilo se načíst známky: '+m, retry:'Zkusit znovu',
+ avgAll:'Průměr ze všech předmětů', subjWithAvg:n=>n+' '+plCs(n,'předmět','předměty','předmětů')+' s průměrem',
+ markCount:n=>n+' '+plCs(n,'známka','známky','známek'), isNew:'nové',
+ origOpt:x=>'původní: '+(x||'bez známky'), skip:'nepočítat', origSuffix:' (původní)', gradeLbl:'Známka', weightLbl:'Váha', restore:'Vrátit původní',
+ needEnter:'Zadej cílový průměr.',
+ needUnreach:(t,w)=>'Cíl '+t+' nelze dosáhnout jednou známkou s váhou '+w+'.',
+ needHold:(t,w)=>'Cíl '+t+' držíš i s pětkou (váha '+w+').',
+ needNeed:(t,g,w)=>'Pro průměr '+t+' potřebuješ známku nejhůře '+g+' (váha '+w+').',
+ simMark:'Simulovaná známka', predTag:'předvídač', wBadge:w=>'váha '+w, wColon:w=>'Váha: '+w, markDef:'Známka',
+ notCounted:'nepočítá se', edited:'upraveno',
+ editHint:'Klepnutím na známku ji můžeš v předvídači upravit nebo dopsat. V Bakalářích se nic nemění.',
+ noMarks:'Zatím žádné známky.', allSubjects:'Všechny předměty', curAvg:'Aktuální průměr', withPred:'S předvídačem',
+ better:' (lepší)', worse:' (horší)', countLbl:'Počet známek', predTitle:'Předvídač', reset:'Vynulovat', addMark:'Přidat známku',
+ targetAvg:'Cílový průměr', del:'Smazat',
+ days:['Po','Út','St','Čt','Pá','So','Ne'], daysL:['Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota','Neděle'],
+ ch:{Removed:['O','Odpadlá hodina'],Canceled:['A','Absence třídy'],Added:['N','Přidaná hodina'],Substitution:['S','Suplování'],RoomChanged:['M','Změna místnosti']},
+ off:{Holiday:'Prázdniny',Celebration:'Státní svátek',DirectorDay:'Ředitelské volno'}, offDef:'Volno',
+ lessonDef:'Hodina', noHours:'Žádné hodiny', roomPre:'učebna',
+ dTeacher:'Učitel', dRoom:'Učebna', dGroup:'Skupina', dTime:'Čas', dTheme:'Téma hodiny', dHw:'Domácí úkoly',
+ hourOrd:n=>n+'. hodina', tech:'Technické údaje', close:'Zavřít',
+ wPrev:'Minulý týden', wThis:'Tento týden', wNext:'Příští týden', week:'Týden', segWeek:'Týden', segPerm:'Stálý', segGrid:'Mřížka', segList:'Seznam',
+ prevWeekA:'Předchozí týden', nextWeekA:'Další týden', today:'Dnes', loadingTt:'Načítám rozvrh…',
+ loadTtFail:m=>'Nepodařilo se načíst rozvrh: '+m, allWeeks:'Všechny týdny', noTt:'Pro tento týden není rozvrh.',
+ noMatch:'Žádná shoda – můžeš zadat celou adresu', fillAll:'Vyplň všechna pole.',
+ connFail:'Server se nepodařilo kontaktovat. Zkontroluj adresu školy a připojení.'
+},
+en:{
+ appTitle:'Bakaláři – Marks & timetable', loginSub:'Sign in with your Bakaláři credentials.', school:'School (name or address)',
+ user:'Username', pass:'Password', signIn:'Sign in', loginNote:'Your password is not stored, only a sign-in token is kept.',
+ refresh:'Refresh', signOut:'Sign out', themeTitle:'Change theme', langLbl:'Language: English',
+ themeLbl:n=>'Theme: '+({auto:'automatic',light:'light',dark:'dark'})[n],
+ loggedOut:'Signed out', loggedIn:'Signed in', signedUser:'Signed in',
+ sessExpired:'Your session has expired, please sign in again.', notLoggedIn:'Not signed in',
+ serverErr:s=>'Server error ('+s+')', httpErr:(s,x)=>'Error '+s+' '+x,
+ staleB:'Offline', staleT:d=>'Bakaláři is not available right now, showing data saved '+d+'.',
+ soonText:'This module is coming soon.', uses:'Will use: ', soon:'soon', mMarks:'Marks', mTimetable:'Timetable', mKomens:'Komens',
+ loadMarksFail:m=>"Couldn’t load marks: "+m, retry:'Try again',
+ avgAll:'Average across all subjects', subjWithAvg:n=>n+(n===1?' subject':' subjects')+' with an average',
+ markCount:n=>n+(n===1?' mark':' marks'), isNew:'new',
+ origOpt:x=>'original: '+(x||'no mark'), skip:"don’t count", origSuffix:' (original)', gradeLbl:'Grade', weightLbl:'Weight', restore:'Restore original',
+ needEnter:'Enter a target average.',
+ needUnreach:(t,w)=>"A target of "+t+" can’t be reached with a single mark of weight "+w+'.',
+ needHold:(t,w)=>'You keep '+t+' even with a 5 (weight '+w+').',
+ needNeed:(t,g,w)=>'For an average of '+t+' you need a grade of '+g+' or better (weight '+w+').',
+ simMark:'Simulated grade', predTag:'predictor', wBadge:w=>'weight '+w, wColon:w=>'Weight: '+w, markDef:'Mark',
+ notCounted:'not counted', edited:'edited',
+ editHint:'Tap a mark to edit it or fill it in the predictor. Nothing changes in Bakaláři.',
+ noMarks:'No marks yet.', allSubjects:'All subjects', curAvg:'Current average', withPred:'With predictor',
+ better:' (better)', worse:' (worse)', countLbl:'Number of marks', predTitle:'Predictor', reset:'Reset', addMark:'Add grade',
+ targetAvg:'Target average', del:'Delete',
+ days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], daysL:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+ ch:{Removed:['C','Cancelled lesson'],Canceled:['A','Class absence'],Added:['N','Added lesson'],Substitution:['S','Substitution'],RoomChanged:['R','Room change']},
+ off:{Holiday:'Holiday',Celebration:'Public holiday',DirectorDay:"Principal’s day off"}, offDef:'Day off',
+ lessonDef:'Lesson', noHours:'No lessons', roomPre:'room',
+ dTeacher:'Teacher', dRoom:'Room', dGroup:'Group', dTime:'Time', dTheme:'Lesson topic', dHw:'Homework',
+ hourOrd:n=>'Lesson '+n, tech:'Technical data', close:'Close',
+ wPrev:'Last week', wThis:'This week', wNext:'Next week', week:'Week', segWeek:'Week', segPerm:'Permanent', segGrid:'Grid', segList:'List',
+ prevWeekA:'Previous week', nextWeekA:'Next week', today:'Today', loadingTt:'Loading timetable…',
+ loadTtFail:m=>"Couldn’t load the timetable: "+m, allWeeks:'All weeks', noTt:'No timetable for this week.',
+ noMatch:'No match – you can enter the full address', fillAll:'Fill in all fields.',
+ connFail:"Couldn’t reach the server. Check the school address and your connection."
+}};
+let lang = localStorage.getItem('bk_lang') || (/^(cs|sk)/i.test(navigator.language||'')?'cs':'en');
+const tr = (k,...a)=>{ const v=(I18N[lang][k] ?? I18N.cs[k] ?? k); return typeof v==='function'?v(...a):v; };
+const loc = ()=> lang==='cs'?'cs-CZ':'en-GB';
+
 function h(tag, props, ...kids){
   const e = document.createElement(tag);
   for (const [k,v] of Object.entries(props||{})){
@@ -243,6 +327,7 @@ const ICONS = {
   undo:'M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z',
   prev:'M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z',
   next:'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
+  lang:'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 00-1.38-3.56A8.03 8.03 0 0118.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 015.08 16zm2.95-8H5.08a7.987 7.987 0 014.33-3.56A15.65 15.65 0 008.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 01-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z',
   theme:'M12 3a9 9 0 100 18 9 9 0 000-18zm0 16V5a7 7 0 010 14z'
 };
 function icon(name){
@@ -273,8 +358,8 @@ function cacheSet(key,data){ try{ localStorage.setItem(key,JSON.stringify({t:Dat
 function cacheGet(key){ try{ const v=JSON.parse(localStorage.getItem(key)||'null'); return v&&v.data?v:null; }catch{ return null; } }
 function clearCaches(){ Object.keys(localStorage).filter(k=>k.startsWith('bk_tt:')||k==='bk_cache_marks').forEach(k=>localStorage.removeItem(k)); }
 function staleChip(t){
-  return h('div',{class:'stale',role:'status'},h('b',{},'Offline'),
-    'Bakaláři teď nejsou dostupné, zobrazuji data uložená '+new Date(t).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'.');
+  return h('div',{class:'stale',role:'status'},h('b',{},tr('staleB')),
+    tr('staleT',new Date(t).toLocaleString(loc(),{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})));
 }
 class AuthError extends Error{}
 async function tokenRequest(host, params){
@@ -282,7 +367,7 @@ async function tokenRequest(host, params){
     body:new URLSearchParams({client_id:'ANDR',...params})});
   let data=null; try{ data=await r.json(); }catch{}
   if(!r.ok){
-    const e = new AuthError(data?.error_description || ('Chyba serveru ('+r.status+')'));
+    const e = new AuthError(data?.error_description || (tr('serverErr',r.status)));
     e.code = data?.error || ('http_'+r.status); e.status=r.status; throw e;
   }
   return data;
@@ -309,18 +394,18 @@ function refreshSession(){
       saveTokens(session.host,d);
     }catch(e){
       // odhlásíme jen když server token skutečně odmítl, ne při výpadku sítě
-      if(e instanceof AuthError && (e.status===400||e.status===401)) endSession('Přihlášení vypršelo, přihlas se prosím znovu.');
+      if(e instanceof AuthError && (e.status===400||e.status===401)) endSession(tr('sessExpired'));
       throw e;
     }finally{ refreshing=null; }
   })();
   return refreshing;
 }
 async function api(path, opt={}, retry=true){
-  if(!session) throw new AuthError('Nepřihlášen');
+  if(!session) throw new AuthError(tr('notLoggedIn'));
   if(session.exp-Date.now()<60000) await refreshSession();
   const r = await fetch(session.host+path,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+session.access}});
   if(r.status===401 && retry){ await refreshSession(); return api(path,opt,false); }
-  if(!r.ok){ const e=new Error('Chyba '+r.status+' '+r.statusText); e.status=r.status; throw e; }
+  if(!r.ok){ const e=new Error(tr('httpErr',r.status,r.statusText)); e.status=r.status; throw e; }
   return r.json();
 }
 function endSession(msg){ session=null; store.clear(); route(); if(msg) snack(msg); }
@@ -339,8 +424,8 @@ function registerModule(m){ modules.push(m); }
 function placeholder(title, endpoints){
   return root => root.append(h('div',{class:'empty'},
     h('div',{class:'headline'},title),
-    h('p',{},'Tento modul se připravuje.'),
-    h('p',{},'Použije: ',endpoints.map((e,i)=>[i?', ':'',h('code',{},e)]))));
+    h('p',{},tr('soonText')),
+    h('p',{},tr('uses'),endpoints.map((e,i)=>[i?', ':'',h('code',{},e)]))));
 }
 
 /* =====================================================================
@@ -348,7 +433,7 @@ function placeholder(title, endpoints){
    ===================================================================== */
 const GRADES = ['1','1-','2','2-','3','3-','4','4-','5'];
 const parseGrade = t => { t=String(t??'').trim().replace(',','.'); if(/^\d-$/.test(t)) return +t[0]+0.5; const n=parseFloat(t); return n>=1&&n<=5?n:NaN; };
-const fmt = x => isNaN(x)?'—':x.toFixed(2).replace('.',',');
+const fmt = x => isNaN(x)?'—':(lang==='cs'?x.toFixed(2).replace('.',','):x.toFixed(2));
 const gradeLabel = g => Number.isInteger(g)?String(g):(Math.floor(g)+'-');
 const wavg = items => { let s=0,w=0; for(const i of items){ if(!isNaN(i.g)&&i.w>0){ s+=i.g*i.w; w+=i.w; } } return {s,w,avg:w?s/w:NaN}; };
 function gradeEl(text, g, big){ const e=h('div',{class:'g'+(big?' big':'')+(isNaN(g)?' none':'')},text); if(!isNaN(g)) e.style.setProperty('--h',Math.round(140-(g-1)*35)); return e; }
@@ -367,7 +452,7 @@ function normalizeMarks(data){
       text:m.MarkText||m.CalculatedMarkText||'', g:parseGrade(m.MarkText||m.CalculatedMarkText),
       w:Number(m.Weight)||1, isNew:!!m.IsNew
     })).sort((a,b)=>new Date(b.date)-new Date(a.date))
-  })).sort((a,b)=>a.name.localeCompare(b.name,'cs'));
+  })).sort((a,b)=>a.name.localeCompare(b.name,loc()));
 }
 async function loadMarks(force){
   if(Marks.subjects && !force) return;
@@ -387,12 +472,12 @@ async function marksView(root, [subjName]){
   if(!Marks.subjects){
     busy(true);
     try{ await loadMarks(); }
-    catch(e){ busy(false); if(session) root.replaceChildren(h('div',{class:'empty'},'Nepodařilo se načíst známky: '+e.message,h('p',{},h('button',{class:'btn tonal',onclick:()=>reloadCurrent()},'Zkusit znovu')))); return; }
+    catch(e){ busy(false); if(session) root.replaceChildren(h('div',{class:'empty'},tr('loadMarksFail',e.message),h('p',{},h('button',{class:'btn tonal',onclick:()=>reloadCurrent()},tr('retry'))))); return; }
     busy(false);
   }
   const subj = Marks.subjects.find(s=>s.name===subjName);
   root.replaceChildren(subj ? subjectDetail(subj) : subjectList());
-  $('pageTitle').textContent = subj ? subj.name : 'Známky';
+  $('pageTitle').textContent = subj ? subj.name : tr('mMarks');
 }
 
 function subjectList(){
@@ -402,21 +487,21 @@ function subjectList(){
   return h('div',{class:'stack'},
     Marks.at&&staleChip(Marks.at),
     h('div',{class:'card filled row'},gradeEl(fmt(total),total,true),
-      h('div',{},h('div',{class:'title'},'Průměr ze všech předmětů'),h('div',{class:'muted'},valid.length+' předmětů s průměrem'))),
+      h('div',{},h('div',{class:'title'},tr('avgAll')),h('div',{class:'muted'},tr('subjWithAvg',valid.length)))),
     h('div',{class:'grid'}, rows.map(({s,avg})=>
       h('button',{class:'subject',onclick:()=>{location.hash='#/marks/'+encodeURIComponent(s.name);}},
         gradeEl(fmt(avg).replace(/^(\d,\d).*/,'$1'),avg),
         h('div',{class:'txt',style:'min-width:0;flex:1'},h('div',{class:'title'},s.name),
-          h('div',{class:'muted'},s.marks.length+' známek'+(s.marks.some(m=>m.isNew)?' · nové':'')))))));
+          h('div',{class:'muted'},tr('markCount',s.marks.length)+(s.marks.some(m=>m.isNew)?' · '+tr('isNew'):'')))))));
 }
 
 function markEditor(m){
   const rr = ()=>$('main').replaceChildren(subjectDetail(Marks.subjects.find(s=>s.marks.some(x=>x.id===m.id))));
   const cur = m.edited?(m.off?'off':m.text):'orig';
-  const gSel = h('select',{id:'eg'},[h('option',{value:'orig',selected:cur==='orig'},'původní: '+(m.otext||'bez známky')),
-    ...GRADES.map(g=>h('option',{value:g,selected:cur===g},g)), h('option',{value:'off',selected:cur==='off'},'nepočítat')]);
+  const gSel = h('select',{id:'eg'},[h('option',{value:'orig',selected:cur==='orig'},tr('origOpt',m.otext)),
+    ...GRADES.map(g=>h('option',{value:g,selected:cur===g},g)), h('option',{value:'off',selected:cur==='off'},tr('skip'))]);
   const ws=[...new Set([1,2,3,4,5,6,7,8,9,10,m.ow])].sort((a,b)=>a-b);
-  const wSel = h('select',{id:'ew'},ws.map(w=>h('option',{value:w,selected:w===m.w},w+(w===m.ow?' (původní)':''))));
+  const wSel = h('select',{id:'ew'},ws.map(w=>h('option',{value:w,selected:w===m.w},w+(w===m.ow?tr('origSuffix'):''))));
   const apply = ()=>{
     let gv=gSel.value; if(gv===m.otext) gv='orig'; const w=+wSel.value;
     if(gv==='orig'&&w===m.ow) delete Marks.over[m.id];
@@ -425,9 +510,9 @@ function markEditor(m){
   };
   gSel.onchange=apply; wSel.onchange=apply;
   return h('div',{class:'row',style:'padding:8px 16px 16px'},
-    h('div',{class:'field',style:'margin:0;width:210px'},gSel,h('label',{for:'eg'},'Známka')),
-    h('div',{class:'field',style:'margin:0;width:150px'},wSel,h('label',{for:'ew'},'Váha')),
-    m.edited&&h('button',{class:'btn tonal',onclick:()=>{delete Marks.over[m.id];saveOver();rr();}},icon('undo'),'Vrátit původní'));
+    h('div',{class:'field',style:'margin:0;width:210px'},gSel,h('label',{for:'eg'},tr('gradeLbl'))),
+    h('div',{class:'field',style:'margin:0;width:150px'},wSel,h('label',{for:'ew'},tr('weightLbl'))),
+    m.edited&&h('button',{class:'btn tonal',onclick:()=>{delete Marks.over[m.id];saveOver();rr();}},icon('undo'),tr('restore')));
 }
 
 function subjectDetail(subj){
@@ -452,18 +537,18 @@ function subjectDetail(subj){
   function calc(){
     const t=parseFloat(String(tInput.value).replace(',','.')), w=Marks.pick.w; Marks.pick.t=t||Marks.pick.t;
     const base=wavg([...real,...sims]);
-    if(isNaN(t)){ need.textContent='Zadej cílový průměr.'; return; }
+    if(isNaN(t)){ need.textContent=tr('needEnter'); return; }
     const x=(t*(base.w+w)-base.s)/w;
-    if(x<1) need.textContent='Cíl '+fmt(t)+' nelze dosáhnout jednou známkou s váhou '+w+'.';
-    else if(x>=5) need.textContent='Cíl '+fmt(t)+' držíš i s pětkou (váha '+w+').';
-    else { const ok=[...GRADES].map(parseGrade).filter(v=>v<=x+1e-9).pop(); need.textContent='Pro průměr '+fmt(t)+' potřebuješ známku nejhůře '+gradeLabel(ok)+' (váha '+w+').'; }
+    if(x<1) need.textContent=tr('needUnreach',fmt(t),w);
+    else if(x>=5) need.textContent=tr('needHold',fmt(t),w);
+    else { const ok=[...GRADES].map(parseGrade).filter(v=>v<=x+1e-9).pop(); need.textContent=tr('needNeed',fmt(t),gradeLabel(ok),w); }
   }
   tInput.oninput = calc;
 
   const list = h('div',{}, [...sims.map(s=>h('div',{class:'li sim'},gradeEl(s.value,s.g),
-      h('div',{class:'txt'},h('div',{class:'title'},'Simulovaná známka'),h('div',{class:'muted'},'předvídač')),
-      h('span',{class:'badge'},'váha '+s.w),
-      h('button',{class:'icon-btn','aria-label':'Smazat',style:'color:inherit',onclick:()=>{Marks.sims=Marks.sims.filter(x=>x.id!==s.id);saveSims();rerender();}},icon('del')))),
+      h('div',{class:'txt'},h('div',{class:'title'},tr('simMark')),h('div',{class:'muted'},tr('predTag'))),
+      h('span',{class:'badge'},tr('wBadge',s.w)),
+      h('button',{class:'icon-btn','aria-label':tr('del'),style:'color:inherit',onclick:()=>{Marks.sims=Marks.sims.filter(x=>x.id!==s.id);saveSims();rerender();}},icon('del')))),
     ...real.map(m=>{
       const open = Marks.editing===m.id, toggle=()=>{Marks.editing=open?null:m.id;rerender();};
       const g = gradeEl(m.off?'–':(m.text||'–'),m.g); if(m.edited) g.style.cssText+=';outline:2px solid var(--primary);outline-offset:2px';
@@ -471,40 +556,40 @@ function subjectDetail(subj){
           onkeydown:e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } }},
         g,
         h('div',{class:'txt wrap'},
-          h('div',{class:'title'},m.caption||m.theme||m.type||'Známka'),
+          h('div',{class:'title'},m.caption||m.theme||m.type||tr('markDef')),
           m.caption&&m.theme&&m.theme!==m.caption&&h('div',{class:'muted desc'},m.theme),
           m.type&&h('div',{class:'muted label'},m.type)),
         h('div',{class:'meta'},
-          h('div',{},new Date(m.date).toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric'})),
-          h('div',{class:'w'},'Váha: '+m.w),
-          m.isNew&&h('span',{class:'badge'},'nové'),
-          m.edited&&h('span',{class:'badge t'},m.off?'nepočítá se':'upraveno')));
+          h('div',{},new Date(m.date).toLocaleDateString(loc(),{day:'numeric',month:'numeric',year:'numeric'})),
+          h('div',{class:'w'},tr('wColon',m.w)),
+          m.isNew&&h('span',{class:'badge'},tr('isNew')),
+          m.edited&&h('span',{class:'badge t'},m.off?tr('notCounted'):tr('edited'))));
       return h('div',{class:'item'},row,open&&markEditor(m));
     })]);
-  list.prepend(h('div',{class:'label muted',style:'padding:4px 16px 8px'},'Klepnutím na známku ji můžeš v předvídači upravit nebo dopsat. V Bakalářích se nic nemění.'));
-  if(!real.length&&!sims.length) list.append(h('div',{class:'empty'},'Zatím žádné známky.'));
+  list.prepend(h('div',{class:'label muted',style:'padding:4px 16px 8px'},tr('editHint')));
+  if(!real.length&&!sims.length) list.append(h('div',{class:'empty'},tr('noMarks')));
 
   const el = h('div',{class:'stack'},
     Marks.at&&staleChip(Marks.at),
-    h('button',{class:'btn text',onclick:()=>{location.hash='#/marks';}},icon('back'),'Všechny předměty'),
+    h('button',{class:'btn text',onclick:()=>{location.hash='#/marks';}},icon('back'),tr('allSubjects')),
     h('div',{class:'kpis'},
-      h('div',{class:'card filled'},h('div',{class:'label muted'},'Aktuální průměr'),h('div',{class:'display'},fmt(a0.avg))),
+      h('div',{class:'card filled'},h('div',{class:'label muted'},tr('curAvg')),h('div',{class:'display'},fmt(a0.avg))),
       h('div',{class:'card filled',style:changed?'background:var(--tertiary-c);color:var(--on-tertiary-c)':''},
-        h('div',{class:'label',style:'opacity:.75'},'S předvídačem'),
+        h('div',{class:'label',style:'opacity:.75'},tr('withPred')),
         h('div',{class:'display'},fmt(a1.avg)),
-        changed&&!isNaN(diff)&&h('div',{class:'label'},(diff<0?'▼ ':'▲ ')+fmt(Math.abs(diff))+(diff<0?' (lepší)':' (horší)'))),
-      h('div',{class:'card filled'},h('div',{class:'label muted'},'Počet známek'),h('div',{class:'display'},String(real.filter(r=>!r.off).length+sims.length)))),
+        changed&&!isNaN(diff)&&h('div',{class:'label'},(diff<0?'▼ ':'▲ ')+fmt(Math.abs(diff))+(diff<0?tr('better'):tr('worse')))),
+      h('div',{class:'card filled'},h('div',{class:'label muted'},tr('countLbl')),h('div',{class:'display'},String(real.filter(r=>!r.off).length+sims.length)))),
     h('div',{class:'card stack'},
-      h('div',{class:'row sb'},h('div',{class:'title'},'Předvídač'),changed&&h('button',{class:'btn text',onclick:()=>{Marks.sims=Marks.sims.filter(x=>x.subject!==subj.name);subj.marks.forEach(m=>delete Marks.over[m.id]);saveSims();saveOver();rerender();}},icon('undo'),'Vynulovat')),
-      h('div',{},h('div',{class:'label muted',style:'margin-bottom:8px'},'Známka'),gradeChips),
+      h('div',{class:'row sb'},h('div',{class:'title'},tr('predTitle')),changed&&h('button',{class:'btn text',onclick:()=>{Marks.sims=Marks.sims.filter(x=>x.subject!==subj.name);subj.marks.forEach(m=>delete Marks.over[m.id]);saveSims();saveOver();rerender();}},icon('undo'),tr('reset'))),
+      h('div',{},h('div',{class:'label muted',style:'margin-bottom:8px'},tr('gradeLbl')),gradeChips),
       h('div',{class:'row'},
-        h('div',{class:'field',style:'margin:0;width:120px'},weightSel,h('label',{for:'wSel'},'Váha')),
+        h('div',{class:'field',style:'margin:0;width:120px'},weightSel,h('label',{for:'wSel'},tr('weightLbl'))),
         h('button',{class:'btn filled',onclick:()=>{
           Marks.sims.push({id:'sim-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),subject:subj.name,value:Marks.pick.g,weight:Marks.pick.w});
-          saveSims();rerender();}},icon('add'),'Přidat známku')),
+          saveSims();rerender();}},icon('add'),tr('addMark'))),
       h('div',{style:'border-top:1px solid var(--outline-v);padding-top:16px'},
         h('div',{class:'row'},
-          h('div',{class:'field',style:'margin:0;width:160px'},tInput,h('label',{for:'tIn'},'Cílový průměr')),
+          h('div',{class:'field',style:'margin:0;width:160px'},tInput,h('label',{for:'tIn'},tr('targetAvg'))),
           need))),
     h('div',{class:'card'},list));
   calc();
@@ -516,15 +601,13 @@ function subjectDetail(subj){
    3b) Modul ROZVRH  (/api/3/timetable/actual, /permanent)
    ===================================================================== */
 const Tt = { mode:'actual', start:null, cycle:'', seq:0, cache:new Map(), view:localStorage.getItem('bk_tt_view')||(innerWidth<700?'list':'grid') };
-const DAYS=['Po','Út','St','Čt','Pá','So','Ne'], DAYS_L=['Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota','Neděle'];
-const CH = { Removed:['O','Odpadlá hodina','rm'], Canceled:['A','Absence třídy','rm'], Added:['N','Přidaná hodina','add'],
-             Substitution:['S','Suplování','sub'], RoomChanged:['M','Změna místnosti','room'] };
+const CH_CLS = { Removed:'rm', Canceled:'rm', Added:'add', Substitution:'sub', RoomChanged:'room' };
 const pad = n => String(n).padStart(2,'0');
 const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dd = s => { const [y,m,d]=String(s).slice(0,10).split('-'); return new Date(+y,+m-1,+d); };
 const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
 const mondayOf = d => addDays(new Date(d.getFullYear(),d.getMonth(),d.getDate()), -((d.getDay()+6)%7));
-const shortDate = d => d.getDate()+'. '+(d.getMonth()+1)+'.';
+const shortDate = d => lang==='cs' ? d.getDate()+'. '+(d.getMonth()+1)+'.' : d.toLocaleDateString(loc(),{day:'numeric',month:'short'});
 const mins = t => { const [h,m]=String(t||'0:0').split(':'); return +h*60+ +m; };
 
 async function loadTt(){
@@ -567,17 +650,17 @@ function indexTt(d){
 }
 const atomsOf = dy => (dy.Atoms||[]).filter(a=>Tt.mode!=='permanent'||!Tt.cycle||!(a.CycleIds||[]).length||a.CycleIds.includes(Tt.cycle));
 function lessonInfo(I,day,hour,a){
-  const ch=a.Change, t=ch?.ChangeType, c=t?(CH[t]||['!',t,'sub']):null, g=(a.GroupIds||[]).map(id=>I.grp[id]).filter(Boolean);
-  return { day,hour,a,ch,cls:c?c[2]:'',badge:c?c[0]:'',badgeName:c?c[1]:'',
+  const ch=a.Change, ty=ch?.ChangeType, c=ty?(tr('ch')[ty]||['!',ty]):null, g=(a.GroupIds||[]).map(id=>I.grp[id]).filter(Boolean);
+  return { day,hour,a,ch,cls:ty?(CH_CLS[ty]||'sub'):'',badge:c?c[0]:'',badgeName:c?c[1]:'',
     subj:I.subj[a.SubjectId],teacher:I.teach[a.TeacherId],room:I.room[a.RoomId],grp:g,hw:(a.HomeworkIds||[]).length,
     gAbbr:g.map(x=>x.Abbrev).sort((p,q)=>q.length-p.length)[0]||'' };
 }
-const dayOff = dy => dy.DayDescription || ({Holiday:'Prázdniny',Celebration:'Státní svátek',DirectorDay:'Ředitelské volno'})[dy.DayType] || 'Volno';
+const dayOff = dy => dy.DayDescription || tr('off')[dy.DayType] || tr('offDef');
 const isOff = dy => dy.DayType && dy.DayType!=='WorkDay' && !atomsOf(dy).length;
 const dayLabel = dy => Tt.mode==='actual'&&dy.Date ? shortDate(dd(dy.Date)) : '';
 
 function tile(L){
-  return h('button',{class:'lesson '+L.cls,onclick:()=>lessonDialog(L),'aria-label':(L.subj?.Name||'Hodina')+(L.badgeName?' – '+L.badgeName:'')},
+  return h('button',{class:'lesson '+L.cls,onclick:()=>lessonDialog(L),'aria-label':(L.subj?.Name||tr('lessonDef'))+(L.badgeName?' – '+L.badgeName:'')},
     h('span',{class:'lg'},L.gAbbr),h('span',{class:'lr'},L.room?.Abbrev||''),
     h('span',{class:'ls'},L.subj?.Abbrev||(L.cls==='rm'?'':'?')),h('span',{class:'lt'},L.teacher?.Abbrev||''),
     L.badge&&h('span',{class:'cb'},L.badge));
@@ -591,7 +674,7 @@ function ttGrid(I,days,hours){
     h('b',{},hr.Caption),h('span',{class:'label'},hr.BeginTime+'–'+hr.EndTime))));
   days.forEach(dy=>{
     const isToday = actual&&dy.Date&&dy.Date.slice(0,10)===today;
-    grid.append(h('div',{class:'dl'+(isToday?' today':'')},h('b',{},DAYS[dy.DayOfWeek-1]),h('span',{class:'label'},dayLabel(dy))));
+    grid.append(h('div',{class:'dl'+(isToday?' today':'')},h('b',{},tr('days')[dy.DayOfWeek-1]),h('span',{class:'label'},dayLabel(dy))));
     if(isOff(dy)){ grid.append(h('div',{class:'off',style:'grid-column:span '+hours.length},dayOff(dy))); return; }
     const as=atomsOf(dy);
     hours.forEach(hr=>grid.append(h('div',{class:'tc'},as.filter(a=>a.HourId===hr.Id).map(a=>tile(lessonInfo(I,dy,hr,a))))));
@@ -604,29 +687,29 @@ function ttList(I,days){
     const as=atomsOf(dy).filter(a=>I.hours[a.HourId]).sort((a,b)=>I.hours[a.HourId].i-I.hours[b.HourId].i);
     const isToday=Tt.mode==='actual'&&dy.Date&&dy.Date.slice(0,10)===today;
     return h('div',{class:'card'+(isToday?' today':'')},
-      h('div',{class:'title',style:'margin-bottom:8px'},DAYS_L[dy.DayOfWeek-1]+(dayLabel(dy)?' '+dayLabel(dy):'')),
-      isOff(dy)?h('div',{class:'muted'},dayOff(dy)):!as.length?h('div',{class:'muted'},'Žádné hodiny'):
+      h('div',{class:'title',style:'margin-bottom:8px'},tr('daysL')[dy.DayOfWeek-1]+(dayLabel(dy)?' '+dayLabel(dy):'')),
+      isOff(dy)?h('div',{class:'muted'},dayOff(dy)):!as.length?h('div',{class:'muted'},tr('noHours')):
       as.map(a=>{ const L=lessonInfo(I,dy,I.hours[a.HourId],a);
         return h('button',{class:'li lrow '+L.cls,onclick:()=>lessonDialog(L)},
           h('div',{class:'hr'},h('b',{},L.hour.Caption),h('span',{class:'label muted'},L.hour.BeginTime)),
-          h('div',{class:'txt'},h('div',{class:'title'},L.subj?.Name||L.subj?.Abbrev||'Hodina'),
-            h('div',{class:'muted'},[L.teacher?.Name,L.room&&('učebna '+L.room.Abbrev),L.grp.length&&L.gAbbr].filter(Boolean).join(' · '))),
+          h('div',{class:'txt'},h('div',{class:'title'},L.subj?.Name||L.subj?.Abbrev||tr('lessonDef')),
+            h('div',{class:'muted'},[L.teacher?.Name,L.room&&(tr('roomPre')+' '+L.room.Abbrev),L.grp.length&&L.gAbbr].filter(Boolean).join(' · '))),
           L.badge&&h('span',{class:'badge t'},L.badgeName)); }));
   }));
 }
 let dlg;
 function lessonDialog(L){
   if(!dlg){ dlg=h('dialog',{class:'dlg'}); dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); }); document.body.append(dlg); }
-  const when = L.hour.Caption+'. hodina · '+L.hour.BeginTime+'–'+L.hour.EndTime+(Tt.mode==='actual'&&L.day.Date?' · '+DAYS_L[L.day.DayOfWeek-1]+' '+shortDate(dd(L.day.Date)):'');
-  const rows=[['Učitel',L.teacher?.Name],['Učebna',L.room&&(L.room.Abbrev+(L.room.Name?' – '+L.room.Name:''))],
-    ['Skupina',L.grp.map(g=>g.Name||g.Abbrev).join(', ')],['Čas',when],['Téma hodiny',L.a.Theme],['Domácí úkoly',L.hw?String(L.hw):'']].filter(r=>r[1]);
+  const when = tr('hourOrd',L.hour.Caption)+' · '+L.hour.BeginTime+'–'+L.hour.EndTime+(Tt.mode==='actual'&&L.day.Date?' · '+tr('daysL')[L.day.DayOfWeek-1]+' '+shortDate(dd(L.day.Date)):'');
+  const rows=[[tr('dTeacher'),L.teacher?.Name],[tr('dRoom'),L.room&&(L.room.Abbrev+(L.room.Name?' – '+L.room.Name:''))],
+    [tr('dGroup'),L.grp.map(g=>g.Name||g.Abbrev).join(', ')],[tr('dTime'),when],[tr('dTheme'),L.a.Theme],[tr('dHw'),L.hw?String(L.hw):'']].filter(r=>r[1]);
   dlg.replaceChildren(
-    h('div',{class:'headline'},L.subj?.Name||'Hodina'),
+    h('div',{class:'headline'},L.subj?.Name||tr('lessonDef')),
     L.badge&&h('div',{class:'card',style:'margin-top:12px;border:0;background:var('+(L.cls==='rm'?'--error-c':'--tertiary-c')+')'},
       h('b',{},L.badgeName),L.ch?.Description&&h('div',{},L.ch.Description)),
     h('div',{class:'stack',style:'margin-top:16px'},rows.map(([k,v])=>h('div',{},h('div',{class:'label muted'},k),h('div',{},v)))),
-    h('details',{style:'margin-top:16px'},h('summary',{class:'label muted',style:'cursor:pointer'},'Technické údaje'),h('pre',{style:'white-space:pre-wrap;font-size:11px;overflow:auto;max-height:200px'},JSON.stringify(L.a,null,1))),
-    h('div',{class:'row',style:'justify-content:flex-end;margin-top:24px'},h('button',{class:'btn text',onclick:()=>dlg.close()},'Zavřít')));
+    h('details',{style:'margin-top:16px'},h('summary',{class:'label muted',style:'cursor:pointer'},tr('tech')),h('pre',{style:'white-space:pre-wrap;font-size:11px;overflow:auto;max-height:200px'},JSON.stringify(L.a,null,1))),
+    h('div',{class:'row',style:'justify-content:flex-end;margin-top:24px'},h('button',{class:'btn text',onclick:()=>dlg.close()},tr('close'))));
   dlg.showModal();
 }
 
@@ -634,42 +717,42 @@ function ttToolbar(root){
   const re=()=>timetableView(root);
   const seg=(opts,cur,on)=>h('div',{class:'seg'},opts.map(([v,l])=>h('button',{'aria-pressed':String(cur===v),onclick:()=>on(v)},l)));
   const wk=Tt.mode==='actual', diff=Math.round((Tt.start-mondayOf(new Date()))/6048e5);
-  const rel={'-1':'Minulý týden','0':'Tento týden','1':'Příští týden'}[diff];
+  const rel=({'-1':tr('wPrev'),'0':tr('wThis'),'1':tr('wNext')})[diff];
   return h('div',{class:'row sb',style:'margin-bottom:16px'},
-    seg([['actual','Týden'],['permanent','Stálý']],Tt.mode,v=>{Tt.mode=v;re();}),
+    seg([['actual',tr('segWeek')],['permanent',tr('segPerm')]],Tt.mode,v=>{Tt.mode=v;re();}),
     wk&&h('div',{class:'row',style:'gap:0'},
-      h('button',{class:'icon-btn','aria-label':'Předchozí týden',onclick:()=>{Tt.start=addDays(Tt.start,-7);re();}},icon('prev')),
-      h('div',{style:'text-align:center;min-width:150px'},h('div',{class:'title'},rel||'Týden'),h('div',{class:'label muted'},shortDate(Tt.start)+' – '+shortDate(addDays(Tt.start,4)))),
-      h('button',{class:'icon-btn','aria-label':'Další týden',onclick:()=>{Tt.start=addDays(Tt.start,7);re();}},icon('next')),
-      diff!==0&&h('button',{class:'btn text',onclick:()=>{Tt.start=null;initTtStart();re();}},'Dnes')),
-    seg([['grid','Mřížka'],['list','Seznam']],Tt.view,v=>{Tt.view=v;localStorage.setItem('bk_tt_view',v);re();}));
+      h('button',{class:'icon-btn','aria-label':tr('prevWeekA'),onclick:()=>{Tt.start=addDays(Tt.start,-7);re();}},icon('prev')),
+      h('div',{style:'text-align:center;min-width:150px'},h('div',{class:'title'},rel||tr('week')),h('div',{class:'label muted'},shortDate(Tt.start)+' – '+shortDate(addDays(Tt.start,4)))),
+      h('button',{class:'icon-btn','aria-label':tr('nextWeekA'),onclick:()=>{Tt.start=addDays(Tt.start,7);re();}},icon('next')),
+      diff!==0&&h('button',{class:'btn text',onclick:()=>{Tt.start=null;initTtStart();re();}},tr('today'))),
+    seg([['grid',tr('segGrid')],['list',tr('segList')]],Tt.view,v=>{Tt.view=v;localStorage.setItem('bk_tt_view',v);re();}));
 }
 function initTtStart(){ if(Tt.start) return; const n=new Date(); let m=mondayOf(n); if(n.getDay()===0||n.getDay()===6) m=addDays(m,7); Tt.start=m; }
 
 async function timetableView(root){
   initTtStart();
-  const my=++Tt.seq, content=h('div',{class:'empty'},'Načítám rozvrh…');
+  const my=++Tt.seq, content=h('div',{class:'empty'},tr('loadingTt'));
   root.replaceChildren(ttToolbar(root),content);
   busy(true);
   let data,res;
   try{ res=await loadTt(); data=res.data; }
-  catch(e){ busy(false); if(my===Tt.seq&&session) content.replaceChildren('Nepodařilo se načíst rozvrh: '+e.message,h('p',{},h('button',{class:'btn tonal',onclick:()=>reloadCurrent()},'Zkusit znovu'))); return; }
+  catch(e){ busy(false); if(my===Tt.seq&&session) content.replaceChildren(tr('loadTtFail',e.message),h('p',{},h('button',{class:'btn tonal',onclick:()=>reloadCurrent()},tr('retry')))); return; }
   busy(false); if(my!==Tt.seq) return;
   const I=indexTt(data), days=(data.Days||[]).filter(d=>d.DayType!=='Weekend');
   const used=new Set(); days.forEach(dy=>atomsOf(dy).forEach(a=>used.add(a.HourId)));
   const all=data.Hours||[], idx=all.map((x,i)=>used.has(x.Id)?i:-1).filter(i=>i>=0);
   const hours=idx.length?all.slice(Math.min(...idx),Math.max(...idx)+1):[];
   const cyc=Tt.mode==='permanent'&&(data.Cycles||[]).length>1?h('div',{class:'chips',style:'margin-bottom:16px'},
-    [['','Všechny týdny'],...data.Cycles.map(c=>[c.Id,c.Name||c.Abbrev])].map(([v,l])=>
+    [['',tr('allWeeks')],...data.Cycles.map(c=>[c.Id,c.Name||c.Abbrev])].map(([v,l])=>
       h('button',{class:'chip','aria-pressed':String(Tt.cycle===v),onclick:()=>{Tt.cycle=v;timetableView(root);}},l))):null;
-  content.replaceChildren(...[res.at&&staleChip(res.at),cyc, days.length?(Tt.view==='grid'&&hours.length?ttGrid(I,days,hours):ttList(I,days)):h('div',{class:'empty'},'Pro tento týden není rozvrh.')].filter(Boolean));
+  content.replaceChildren(...[res.at&&staleChip(res.at),cyc, days.length?(Tt.view==='grid'&&hours.length?ttGrid(I,days,hours):ttList(I,days)):h('div',{class:'empty'},tr('noTt'))].filter(Boolean));
   content.className='';
 }
 
-registerModule({id:'marks',title:'Známky',icon:'star',render:marksView,ready:true,
+registerModule({id:'marks',tk:'mMarks',icon:'star',render:marksView,ready:true,
   reload:()=>{ Marks.subjects=null; }});
-registerModule({id:'timetable',title:'Rozvrh',icon:'cal',render:timetableView,ready:true,reload:()=>Tt.cache.clear()});
-registerModule({id:'komens',title:'Komens',icon:'mail',ready:false,
+registerModule({id:'timetable',tk:'mTimetable',icon:'cal',render:timetableView,ready:true,reload:()=>Tt.cache.clear()});
+registerModule({id:'komens',tk:'mKomens',icon:'mail',ready:false,
   render:placeholder('Komens',['/api/3/komens/messages/received','/api/3/komens/messages/noticeboard'])});
 // Další nápady: absence (/api/3/absence/student), domácí úkoly (/api/3/homeworks),
 // události (/api/3/events/my), suplování (/api/3/substitutions), předměty (/api/3/subjects).
@@ -679,7 +762,7 @@ registerModule({id:'komens',title:'Komens',icon:'mail',ready:false,
    ===================================================================== */
 function buildNav(activeId){
   $('nav').replaceChildren(...modules.map(m=>h('a',{class:'nav',href:'#/'+m.id,'aria-current':m.id===activeId?'page':null,onclick:closeDrawer},
-    icon(m.icon),m.title,!m.ready&&h('span',{class:'soon'},'brzy'))));
+    icon(m.icon),tr(m.tk),!m.ready&&h('span',{class:'soon'},tr('soon')))));
 }
 function route(){
   if(!session){ $('shell').hidden=true; $('login').hidden=false; closeDrawer(); return; }
@@ -687,8 +770,8 @@ function route(){
   const parts = location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent);
   const m = modules.find(x=>x.id===parts[0]) || modules[0];
   buildNav(m.id);
-  $('pageTitle').textContent = m.title;
-  $('whoUser').textContent = session.username || 'Přihlášen';
+  $('pageTitle').textContent = tr(m.tk);
+  $('whoUser').textContent = session.username || tr('signedUser');
   $('whoHost').textContent = session.host.replace(/^https?:\/\//,'');
   const root=$('main'); root.replaceChildren();
   m.render(root, parts.slice(1));
@@ -700,13 +783,22 @@ function closeDrawer(){ $('drawer').classList.remove('open'); $('scrim').hidden=
 window.addEventListener('hashchange',route);
 $('menuBtn').append(icon('menu')); $('menuBtn').onclick=openDrawer; $('scrim').onclick=closeDrawer;
 $('reloadBtn').append(icon('refresh')); $('reloadBtn').onclick=reloadCurrent;
-$('logoutBtn').append(icon('logout'),'Odhlásit'); $('logoutBtn').onclick=()=>{ clearCaches(); endSession('Odhlášeno'); };
+$('logoutBtn').onclick=()=>{ clearCaches(); endSession(tr('loggedOut')); };
 
 // motiv: auto → světlý → tmavý
-const themes=['auto','light','dark'], tNames={auto:'Automaticky',light:'Světlý',dark:'Tmavý'};
-function applyTheme(t){ if(t==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme=t;
-  $('themeBtn').replaceChildren(icon('theme'),tNames[t]); }
-let theme = localStorage.getItem('bk_theme')||'auto'; applyTheme(theme);
+const themes=['auto','light','dark'];
+function applyTheme(x){ if(x==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme=x;
+  $('themeBtn').replaceChildren(icon('theme'),tr('themeLbl',x)); }
+let theme = localStorage.getItem('bk_theme')||'auto';
+function applyI18n(){
+  document.documentElement.lang=lang; document.title=tr('appTitle');
+  document.querySelectorAll('[data-i18n]').forEach(e=>{ e.textContent=tr(e.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(e=>{ const v=tr(e.dataset.i18nAria); e.setAttribute('aria-label',v); e.title=v; });
+  $('logoutBtn').replaceChildren(icon('logout'),tr('signOut'));
+  $('langBtn').replaceChildren(icon('lang'),tr('langLbl'));
+  $('themeBtn').title=tr('themeTitle'); applyTheme(theme);
+}
+$('langBtn').onclick=()=>{ lang=lang==='cs'?'en':'cs'; localStorage.setItem('bk_lang',lang); applyI18n(); route(); };
 $('themeBtn').onclick=()=>{ theme=themes[(themes.indexOf(theme)+1)%3]; localStorage.setItem('bk_theme',theme); applyTheme(theme); };
 
 /* =====================================================================
@@ -720,7 +812,7 @@ function showMenu(q){
   if(!f){ menu.hidden=true; return; }
   const res = schools.filter(s=>norm(s.name).includes(f)||norm(s.url).includes(f)).slice(0,60);
   menu.replaceChildren(...(res.length?res.map(s=>h('button',{type:'button',onclick:()=>{ $('lHost').value=s.url.replace(/\/$/,''); menu.hidden=true; $('lUser').focus(); }},
-      s.name,h('small',{},s.url))):[h('div',{style:'padding:8px 16px',class:'muted'},'Žádná shoda – můžeš zadat celou adresu')]));
+      s.name,h('small',{},s.url))):[h('div',{style:'padding:8px 16px',class:'muted'},tr('noMatch'))]));
   menu.hidden=false;
 }
 $('lHost').addEventListener('input',e=>showMenu(e.target.value.trim()));
@@ -730,7 +822,7 @@ const normHost = v => { v=v.trim().replace(/\/+$/,''); if(!/^https?:\/\//i.test(
 async function doLogin(){
   const host=$('lHost').value.trim(), user=$('lUser').value.trim(), pass=$('lPass').value, err=$('lErr');
   err.hidden=true;
-  if(!host||!user||!pass){ err.textContent='Vyplň všechna pole.'; err.hidden=false; return; }
+  if(!host||!user||!pass){ err.textContent=tr('fillAll'); err.hidden=false; return; }
   $('lBtn').disabled=true; busy(true);
   try{
     const H=normHost(host);
@@ -740,9 +832,9 @@ async function doLogin(){
     if(localStorage.getItem('bk_user')!==who){ clearCaches(); Marks.sims=[]; Marks.over={}; saveSims(); saveOver(); }  // jiný uživatel = čistý start
     localStorage.setItem('bk_user',who);
     $('lPass').value=''; Marks.subjects=null;
-    location.hash='#/marks'; route(); snack('Přihlášeno'); prefetch();
+    location.hash='#/marks'; route(); snack(tr('loggedIn')); prefetch();
   }catch(e){
-    err.textContent = e instanceof AuthError ? e.message : (e.name==='TypeError'?'Server se nepodařilo kontaktovat. Zkontroluj adresu školy a připojení.':e.message);
+    err.textContent = e instanceof AuthError ? e.message : (e.name==='TypeError'?tr('connFail'):e.message);
     err.hidden=false;
   }finally{ $('lBtn').disabled=false; busy(false); }
 }
@@ -751,6 +843,7 @@ $('lBtn').onclick=doLogin;
 $('lHost').value = localStorage.getItem('bk_host')||'';
 
 /* Start */
+applyI18n();
 route();
 setTimeout(prefetch,1500);
 window.addEventListener('online',()=>prefetch());
