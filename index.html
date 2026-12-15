@@ -227,6 +227,7 @@ code{background:var(--sc-high);padding:2px 6px;border-radius:4px;font-size:13px}
     <nav id="nav"></nav>
     <div class="foot">
       <div class="li" style="min-height:56px"><div class="txt"><div class="title" id="whoUser">—</div><div class="muted label" id="whoHost"></div></div></div>
+      <button id="notifBtn" class="nav" type="button"></button>
       <button id="themeBtn" class="nav" type="button"></button>
       <button id="langBtn" class="nav" type="button"></button>
       <button id="logoutBtn" class="nav" type="button"></button>
@@ -289,6 +290,8 @@ cs:{
  legA:'Absence (počet hodin za den)', absDetail:e=>[['Ok','omluveno'],['Missed','neomluveno'],['Unsolved','nevyřízeno'],['Late','pozdě'],['Soon','předčasně'],['School','škola'],['DistanceTeaching','distančně']].filter(([k])=>+e[k]>0).map(([k,l])=>l+' '+e[k]).join(', '),
  legend:'Legenda', legTitle:'Legenda rozvrhu', legRun:'Hodina probíhá', legO:'Odpadá', legN:'Nová', legS:'Suplování', legM:'Změna místnosti', legCheck:'Zápis v tříd. knize', legHw:'Úkol', legK:'Plánovaná klasifikace', legV:'Volno', legU:'Uvolněn', legActive:'Aktivní hodina', legRemoved:'Odpadnutá hodina',
  bd:{K:'K',hw:'U',V:'V',U:'U'}, dChgHours:'Dotčené hodiny', dNominal:'podle rozvrhu', dMore:'Další údaje', prevLesson:'Předchozí hodina', nextLesson:'Další hodina',
+ notifLbl:on=>'Oznámení: '+(on?'zapnuto':'vypnuto'), notifUnsup:'Tento prohlížeč oznámení nepodporuje.', notifDenied:'Oznámení nejsou povolena v nastavení prohlížeče.',
+ notifOn:'Oznámení zapnuto.', notifNoActions:'Tlačítka v oznámení tvůj prohlížeč nepodporuje, oznámení bude bez nich.', nGroup:'skupina', nRoom:'Místnost', nNone:'Žádná hodina',
  noMatch:'Žádná shoda – můžeš zadat celou adresu', fillAll:'Vyplň všechna pole.',
  connFail:'Server se nepodařilo kontaktovat. Zkontroluj adresu školy a připojení.'
 },
@@ -328,6 +331,8 @@ en:{
  legA:'Absence (lessons per day)', absDetail:e=>[['Ok','excused'],['Missed','unexcused'],['Unsolved','unresolved'],['Late','late'],['Soon','left early'],['School','school'],['DistanceTeaching','remote']].filter(([k])=>+e[k]>0).map(([k,l])=>l+' '+e[k]).join(', '),
  legend:'Legend', legTitle:'Timetable legend', legRun:'Lesson in progress', legO:'Cancelled', legN:'New', legS:'Substitution', legM:'Room change', legCheck:'Class book entry', legHw:'Homework', legK:'Planned assessment', legV:'Free', legU:'Excused', legActive:'Active lesson', legRemoved:'Cancelled lesson',
  bd:{K:'P',hw:'H',V:'F',U:'E'}, dChgHours:'Affected lessons', dNominal:'scheduled', dMore:'Other data', prevLesson:'Previous lesson', nextLesson:'Next lesson',
+ notifLbl:on=>'Notifications: '+(on?'on':'off'), notifUnsup:'This browser does not support notifications.', notifDenied:'Notifications are blocked in the browser settings.',
+ notifOn:'Notifications on.', notifNoActions:'Your browser does not support notification buttons, the notification will have none.', nGroup:'group', nRoom:'Room', nNone:'No lesson',
  noMatch:'No match – you can enter the full address', fillAll:'Fill in all fields.',
  connFail:"Couldn’t reach the server. Check the school address and your connection."
 }};
@@ -362,6 +367,7 @@ const ICONS = {
   next:'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
   lang:'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 00-1.38-3.56A8.03 8.03 0 0118.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 015.08 16zm2.95-8H5.08a7.987 7.987 0 014.33-3.56A15.65 15.65 0 008.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 01-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z',
   info:'M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
+  bell:'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
   theme:'M12 3a9 9 0 100 18 9 9 0 000-18zm0 16V5a7 7 0 010 14z'
 };
 function icon(name){
@@ -674,6 +680,7 @@ async function prefetch(){
     }
     if(!Marks.subjects){ try{ cacheSet('bk_cache_marks',await api('/api/3/marks')); }catch{} }
     try{ cacheSet('bk_cache_abs',await api('/api/3/absence/student')); }catch{}
+    syncNotif().catch(()=>{});
     const old=iso(addDays(base,-14));   // úklid starých týdnů
     Object.keys(localStorage).filter(k=>/^bk_tt:a:\d{4}-\d\d-\d\d$/.test(k)&&k.slice(6)<'a:'+old).forEach(k=>localStorage.removeItem(k));
   }finally{ prefetching=false; }
@@ -929,7 +936,7 @@ function closeDrawer(){ $('drawer').classList.remove('open'); $('scrim').hidden=
 window.addEventListener('hashchange',route);
 $('menuBtn').append(icon('menu')); $('menuBtn').onclick=openDrawer; $('scrim').onclick=closeDrawer;
 $('reloadBtn').append(icon('refresh')); $('reloadBtn').onclick=reloadCurrent;
-$('logoutBtn').onclick=()=>{ clearCaches(); endSession(tr('loggedOut')); };
+$('logoutBtn').onclick=()=>{ clearCaches(); notifClear(); endSession(tr('loggedOut')); };
 
 // motiv: auto → světlý → tmavý
 const themes=['auto','light','dark'];
@@ -942,7 +949,7 @@ function applyI18n(){
   document.querySelectorAll('[data-i18n-aria]').forEach(e=>{ const v=tr(e.dataset.i18nAria); e.setAttribute('aria-label',v); e.title=v; });
   $('logoutBtn').replaceChildren(icon('logout'),tr('signOut'));
   $('langBtn').replaceChildren(icon('lang'),tr('langLbl'));
-  $('themeBtn').title=tr('themeTitle'); applyTheme(theme);
+  $('themeBtn').title=tr('themeTitle'); applyTheme(theme); updateNotifBtn();
 }
 $('langBtn').onclick=()=>{ lang=lang==='cs'?'en':'cs'; localStorage.setItem('bk_lang',lang); applyI18n(); route(); };
 $('themeBtn').onclick=()=>{ theme=themes[(themes.indexOf(theme)+1)%3]; localStorage.setItem('bk_theme',theme); applyTheme(theme); };
@@ -988,12 +995,60 @@ $('lBtn').onclick=doLogin;
 ['lHost','lUser','lPass'].forEach(id=>$(id).addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); }));
 $('lHost').value = localStorage.getItem('bk_host')||'';
 
+/* =====================================================================
+   6) Oznámení o aktuální hodině (jako Lepší rozvrh): service worker ji zobrazí
+      a tlačítka „Předchozí / Další hodina“ obsluhuje sám, i když je aplikace zavřená.
+      Data hodin se ukládají do IndexedDB (sw.js je odtamtud čte).
+   ===================================================================== */
+const notifSupported = () => 'Notification' in window && 'serviceWorker' in navigator;
+const notifOn = () => notifSupported() && Notification.permission==='granted' && localStorage.getItem('bk_notif')==='1';
+function updateNotifBtn(){ const b=$('notifBtn'); if(b) b.replaceChildren(icon('bell'),tr('notifLbl',notifOn())); }
+async function swPost(msg){ const reg=await navigator.serviceWorker.ready; const w=reg.active||navigator.serviceWorker.controller; if(w) w.postMessage(msg); }
+function buildSnapshot(){
+  const L=[], seen=new Set(), hm=t=>{ const m=String(t).match(/(\d+):(\d+)/); return m?[+m[1],+m[2]]:null; };
+  Object.keys(localStorage).filter(k=>k.startsWith('bk_tt:a:')).forEach(key=>{
+    const c=cacheGet(key); if(!c) return; const d=c.data, I=indexTt(d);
+    (d.Days||[]).forEach(dy=>{
+      if(dy.DayType==='Weekend'||!dy.Date) return; const day=dd(dy.Date);
+      (dy.Atoms||[]).forEach(a=>{
+        const hr=I.hours[a.HourId]; if(!hr||gone(a)) return;
+        let b=hm(hr.BeginTime), e=hm(hr.EndTime);
+        const ct=a.Change&&a.Change.Time&&String(a.Change.Time).match(/(\d+):(\d+)\s*-\s*(\d+):(\d+)/);   // skutečný čas změny
+        if(ct){ b=[+ct[1],+ct[2]]; e=[+ct[3],+ct[4]]; }
+        if(!b||!e) return;
+        const s0=new Date(day); s0.setHours(b[0],b[1],0,0); const e0=new Date(day); e0.setHours(e[0],e[1],0,0);
+        const subj=I.subj[a.SubjectId], t=I.teach[a.TeacherId], r=I.room[a.RoomId];
+        const g=(a.GroupIds||[]).map(id=>I.grp[id]).filter(Boolean).map(x=>x.Name||x.Abbrev).sort((p,q)=>q.length-p.length)[0];
+        const rn=r?(r.Name||r.Abbrev):'', tm=pad(b[0])+':'+pad(b[1])+' - '+pad(e[0])+':'+pad(e[1]);
+        const item={start:+s0,end:+e0,title:(subj?.Name||subj?.Abbrev||tr('lessonDef'))+(rn?' · '+rn:''),
+          body:[t?.Name,g&&(tr('nGroup')+': '+g),tm,rn&&(tr('nRoom')+': '+rn)].filter(Boolean).join(', ')};
+        const id=item.start+'|'+item.end+'|'+item.title+'|'+item.body; if(seen.has(id)) return; seen.add(id); L.push(item);
+      });
+    });
+  });
+  L.sort((x,y)=>x.start-y.start||x.end-y.end);
+  return {lessons:L,labels:{prev:tr('prevLesson'),next:tr('nextLesson'),none:tr('nNone')},t:Date.now()};
+}
+async function syncNotif(k=0){ if(!notifOn()) return; await swPost({type:'snapshot',snap:buildSnapshot(),k}); }
+async function notifClear(){ localStorage.setItem('bk_notif','0'); updateNotifBtn(); if(notifSupported()) try{ await swPost({type:'clear'}); }catch{} }
+async function toggleNotif(){
+  if(!notifSupported()){ snack(tr('notifUnsup')); return; }
+  if(localStorage.getItem('bk_notif')==='1'){ await notifClear(); return; }
+  const perm = Notification.permission==='granted' ? 'granted' : await Notification.requestPermission();
+  if(perm!=='granted'){ snack(tr('notifDenied')); return; }
+  localStorage.setItem('bk_notif','1'); updateNotifBtn();
+  busy(true); try{ while(prefetching) await new Promise(r=>setTimeout(r,200)); await prefetch(); }catch{} busy(false);
+  await syncNotif();
+  snack(window.Notification.maxActions===0 ? tr('notifNoActions') : tr('notifOn'));
+}
+$('notifBtn').onclick=toggleNotif;
+
 /* Start */
 applyI18n();
 route();
 setTimeout(prefetch,1500);
 window.addEventListener('online',()=>prefetch());
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&Date.now()-lastPrefetch>30*60*1000) prefetch(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; syncNotif().catch(()=>{}); if(Date.now()-lastPrefetch>30*60*1000) prefetch(); });
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
