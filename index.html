@@ -139,12 +139,13 @@ main{max-width:960px;margin:0 auto;padding:8px 16px 96px}
 .seg button+button{border-left:1px solid var(--outline)}
 .seg button[aria-pressed=true]{background:var(--secondary-c);color:var(--on-secondary-c)}
 .icon-btn[disabled]{opacity:.38;cursor:default}
-.tt-scroll{overflow-x:auto;margin:0 -16px;padding:0 16px 8px}
+.tt-scroll{overflow-x:auto;padding-bottom:8px}
 .tt{position:relative;display:grid;border:1px solid var(--outline-v);border-radius:10px}
 .th{display:flex;flex-direction:column;align-items:center;padding:4px 0;line-height:18px;border-bottom:1px solid var(--outline-v)}
 .th b{font-size:16px;font-weight:500}
 .th .label{font-size:11px;letter-spacing:0;color:var(--on-surface-v)}
 .alt{background:color-mix(in srgb,var(--on-surface) 5%,transparent)}
+.th.corner{position:sticky;left:0;z-index:2;background:var(--surface);border-right:1px solid var(--outline-v)}
 .brk,.brkc{background:color-mix(in srgb,var(--on-surface) 9%,transparent)}
 .brkc{border-left:1px dashed var(--outline);border-right:1px dashed var(--outline)}
 .rt{border-top:1px solid var(--outline-v)}
@@ -754,7 +755,7 @@ function ttGrid(I,lessons,days,hours){
   const actual=Tt.mode==='actual', now=NOW(), layout=[]; let k=0;
   hours.forEach((hr,i)=>{ layout.push({hr,alt:k++%2===1}); const nx=hours[i+1]; if(nx&&mins(nx.BeginTime)>mins(hr.EndTime)) layout.push({brk:true,b:mins(hr.EndTime),e:mins(nx.BeginTime)}); });
   const grid=h('div',{class:'tt',style:'grid-template-columns:42px '+layout.map(c=>c.brk?'12px':'minmax(112px,1fr)').join(' ')+';min-width:'+(42+hours.length*112+(layout.length-hours.length)*12)+'px'});
-  grid._cols=[]; grid.append(h('div',{class:'th'}));
+  grid._cols=[]; grid.append(h('div',{class:'th corner'}));
   layout.forEach(c=>{
     const el=c.brk?h('div',{class:'th brk'}):h('div',{class:'th'+(c.alt?' alt':'')},h('b',{},c.hr.Caption),h('span',{class:'label'},c.hr.BeginTime+'–'+c.hr.EndTime));
     grid.append(el); grid._cols.push({el,b:c.brk?c.b:mins(c.hr.BeginTime),e:c.brk?c.e:mins(c.hr.EndTime)});
