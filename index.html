@@ -140,15 +140,18 @@ main{max-width:960px;margin:0 auto;padding:8px 16px 96px}
 .seg button[aria-pressed=true]{background:var(--secondary-c);color:var(--on-secondary-c)}
 .icon-btn[disabled]{opacity:.38;cursor:default}
 .tt-scroll{overflow-x:auto;margin:0 -16px;padding:0 16px 8px}
-.tt{position:relative;display:grid;gap:4px}
-.th{display:flex;flex-direction:column;align-items:center;padding:2px 0;line-height:18px}
+.tt{position:relative;display:grid;border:1px solid var(--outline-v);border-radius:10px}
+.th{display:flex;flex-direction:column;align-items:center;padding:4px 0;line-height:18px;border-bottom:1px solid var(--outline-v)}
 .th b{font-size:16px;font-weight:500}
 .th .label{font-size:11px;letter-spacing:0;color:var(--on-surface-v)}
-.brkc{border-left:1px dashed var(--outline-v);border-right:1px dashed var(--outline-v);opacity:.7}
-.dl{position:sticky;left:0;z-index:2;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:16px;font-weight:500}
+.alt{background:color-mix(in srgb,var(--on-surface) 5%,transparent)}
+.brk,.brkc{background:color-mix(in srgb,var(--on-surface) 9%,transparent)}
+.brkc{border-left:1px dashed var(--outline);border-right:1px dashed var(--outline)}
+.rt{border-top:1px solid var(--outline-v)}
+.dl{position:sticky;left:0;z-index:2;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:16px;font-weight:500;border-right:1px solid var(--outline-v)}
 .dl .label{font-size:11px;line-height:14px;letter-spacing:0;font-weight:400;color:var(--on-surface-v)}
 .dl.today,.dl.today .label{color:var(--now)}
-.tc{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;min-height:88px;border-radius:10px}
+.tc{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;min-height:96px;padding:4px}
 .lesson{position:relative;flex:0 0 auto;display:grid;grid-template:"g r" auto "s s" 1fr "t t" auto "b b" auto/1fr auto;align-items:center;min-height:84px;padding:4px 6px;text-align:center;cursor:pointer;
   border:2px solid var(--outline-v);border-radius:10px;background:var(--sc);color:var(--on-surface)}
 .lesson .lg{grid-area:g;text-align:left;font-size:12px;opacity:.8}.lesson .lr{grid-area:r;font-size:12px;opacity:.8}
@@ -172,7 +175,7 @@ main{max-width:960px;margin:0 auto;padding:8px 16px 96px}
 .todayrow{position:absolute;left:0;right:0;z-index:1;pointer-events:none;border:1px solid var(--now);border-radius:12px;background:color-mix(in srgb,var(--now) 6%,transparent)}
 .nowline{position:absolute;top:0;bottom:0;width:2px;z-index:1;pointer-events:none;background:var(--now)}
 .nowline span{position:absolute;top:24px;left:50%;transform:translateX(-50%);padding:1px 6px;border-radius:10px;background:var(--now);color:var(--surface);font-size:11px;font-weight:700}
-.off{display:grid;place-items:center;min-height:56px;border-radius:12px;background:var(--sc);color:var(--on-surface-v)}
+.off{display:grid;place-items:center;min-height:56px;background:var(--sc);color:var(--on-surface-v)}
 .lrow{width:100%;text-align:left;background:none;border:0;cursor:pointer;border-radius:12px}
 .lrow:hover{background:color-mix(in srgb,var(--on-surface) 6%,transparent)}
 .lrow.run{background:color-mix(in srgb,var(--now) 14%,transparent)}
@@ -748,20 +751,20 @@ function tile(L){
 }
 function absBadge(dy){ const a=absOf(dy); return a&&h('span',{class:'bd abs'+(a.bad?' bad':''),title:tr('absDetail',a.e),style:'margin-top:2px'},'A'+a.total); }
 function ttGrid(I,lessons,days,hours){
-  const actual=Tt.mode==='actual', now=NOW(), layout=[];
-  hours.forEach((hr,i)=>{ layout.push({hr}); const nx=hours[i+1]; if(nx&&mins(nx.BeginTime)>mins(hr.EndTime)) layout.push({brk:true,b:mins(hr.EndTime),e:mins(nx.BeginTime)}); });
-  const grid=h('div',{class:'tt',style:'grid-template-columns:42px '+layout.map(c=>c.brk?'12px':'minmax(112px,1fr)').join(' ')+';min-width:'+(42+hours.length*116+(layout.length-hours.length)*16)+'px'});
-  grid._cols=[]; grid.append(h('div',{}));
+  const actual=Tt.mode==='actual', now=NOW(), layout=[]; let k=0;
+  hours.forEach((hr,i)=>{ layout.push({hr,alt:k++%2===1}); const nx=hours[i+1]; if(nx&&mins(nx.BeginTime)>mins(hr.EndTime)) layout.push({brk:true,b:mins(hr.EndTime),e:mins(nx.BeginTime)}); });
+  const grid=h('div',{class:'tt',style:'grid-template-columns:42px '+layout.map(c=>c.brk?'12px':'minmax(112px,1fr)').join(' ')+';min-width:'+(42+hours.length*112+(layout.length-hours.length)*12)+'px'});
+  grid._cols=[]; grid.append(h('div',{class:'th'}));
   layout.forEach(c=>{
-    const el=c.brk?h('div',{class:'th'}):h('div',{class:'th'},h('b',{},c.hr.Caption),h('span',{class:'label'},c.hr.BeginTime+'–'+c.hr.EndTime));
+    const el=c.brk?h('div',{class:'th brk'}):h('div',{class:'th'+(c.alt?' alt':'')},h('b',{},c.hr.Caption),h('span',{class:'label'},c.hr.BeginTime+'–'+c.hr.EndTime));
     grid.append(el); grid._cols.push({el,b:c.brk?c.b:mins(c.hr.BeginTime),e:c.brk?c.e:mins(c.hr.EndTime)});
   });
   days.forEach((dy,di)=>{
-    const isToday=actual&&dy.Date&&dy.Date.slice(0,10)===now.d;
-    const dl=h('div',{class:'dl'+(isToday?' today':'')},h('b',{},tr('days')[dy.DayOfWeek-1]),h('span',{class:'label'},dayLabel(dy)),absBadge(dy));
+    const rt=di>0?' rt':'', isToday=actual&&dy.Date&&dy.Date.slice(0,10)===now.d;
+    const dl=h('div',{class:'dl'+rt+(isToday?' today':'')},h('b',{},tr('days')[dy.DayOfWeek-1]),h('span',{class:'label'},dayLabel(dy)),absBadge(dy));
     grid.append(dl); if(isToday) grid._today=dl;
-    if(isOff(dy)){ grid.append(h('div',{class:'off',style:'grid-column:span '+layout.length},dayOff(dy))); return; }
-    layout.forEach(c=>grid.append(c.brk?h('div',{class:'brkc'}):h('div',{class:'tc'},lessons[di].filter(L=>L.hour.Id===c.hr.Id).map(tile))));
+    if(isOff(dy)){ grid.append(h('div',{class:'off'+rt,style:'grid-column:span '+layout.length},dayOff(dy))); return; }
+    layout.forEach(c=>grid.append(c.brk?h('div',{class:'brkc'+rt}):h('div',{class:'tc'+rt+(c.alt?' alt':'')},lessons[di].filter(L=>L.hour.Id===c.hr.Id).map(tile))));
   });
   return h('div',{class:'tt-scroll'},grid);
 }
@@ -770,7 +773,7 @@ function positionLine(){
   const g=document.querySelector('.tt'); if(!g||!g._cols) return;
   const n=NOW(); let hi=g.querySelector('.todayrow'), ln=g.querySelector('.nowline');
   if(g._today){ if(!hi){ hi=h('div',{class:'todayrow'}); g.append(hi); }
-    hi.style.top=(g._today.offsetTop-2)+'px'; hi.style.height=(g._today.offsetHeight+4)+'px'; } else if(hi) hi.remove();
+    hi.style.top=g._today.offsetTop+'px'; hi.style.height=g._today.offsetHeight+'px'; } else if(hi) hi.remove();
   const col=g._today&&g._cols.find(c=>n.m>=c.b&&n.m<=c.e);
   if(!col){ if(ln) ln.remove(); g._lineX=null; return; }
   if(!ln){ ln=h('div',{class:'nowline'},h('span',{},'')); g.append(ln); }
