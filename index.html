@@ -148,17 +148,18 @@ main{max-width:960px;margin:0 auto;padding:8px 16px 96px}
 .dl{position:sticky;left:0;z-index:2;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:16px;font-weight:500}
 .dl .label{font-size:11px;line-height:14px;letter-spacing:0;font-weight:400;color:var(--on-surface-v)}
 .dl.today,.dl.today .label{color:var(--now)}
-.tc{display:flex;flex-direction:column;gap:4px;min-height:96px;border-radius:10px}
-.lesson{position:relative;flex:1;display:grid;grid-template:"g r" auto "s s" 1fr "t t" auto "b b" auto/1fr auto;align-items:center;min-height:92px;padding:4px 6px;text-align:center;cursor:pointer;
+.tc{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;min-height:88px;border-radius:10px}
+.lesson{position:relative;flex:0 0 auto;display:grid;grid-template:"g r" auto "s s" 1fr "t t" auto "b b" auto/1fr auto;align-items:center;min-height:84px;padding:4px 6px;text-align:center;cursor:pointer;
   border:2px solid var(--outline-v);border-radius:10px;background:var(--sc);color:var(--on-surface)}
 .lesson .lg{grid-area:g;text-align:left;font-size:12px;opacity:.8}.lesson .lr{grid-area:r;font-size:12px;opacity:.8}
-.lesson .ls{grid-area:s;font-size:22px;line-height:26px;font-weight:500}.lesson .lt{grid-area:t;font-size:13px;opacity:.85}
+.lesson .ls{grid-area:s;font-size:20px;line-height:24px;font-weight:500}.lesson .lt{grid-area:t;font-size:13px;opacity:.85}
 .lesson .lb{grid-area:b;display:flex;justify-content:space-between;align-items:center;min-height:20px}
 .lesson .bl,.lesson .br,.brs{display:inline-flex;gap:3px;align-items:center}
 .lesson .bd.run{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
 .lesson.sub,.lesson.room{border-color:var(--error)}
 .lesson.add{border-color:var(--ok)}
-.lesson.rm{background:transparent;border:2px dashed var(--error)}
+.lesson.rm{display:flex;align-items:center;gap:6px;min-height:34px;padding:3px 6px;text-align:left;background:transparent;border:2px dashed var(--error)}
+.lesson.rm .rmt{font-size:12px;color:var(--on-surface-v);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lesson.u0{border-style:dashed}
 .lesson.run{border-color:var(--now)!important;background:color-mix(in srgb,var(--now) 10%,var(--sc))}
 .bd{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 3px;border-radius:4px;font-size:11px;font-weight:700;line-height:1;background:var(--primary);color:var(--surface)}
@@ -723,6 +724,7 @@ function lessonInfo(I,day,hour,a){
     extra,plannedMarks:plannedFor(I,a,day),
     gAbbr:g.map(x=>x.Abbrev).sort((p,q)=>q.length-p.length)[0]||'' };
 }
+const gone = a => +!!(a.Change&&['Removed','Canceled'].includes(a.Change.ChangeType));
 const dayOff = dy => dy.DayDescription || tr('off')[dy.DayType] || tr('offDef');
 const isOff = dy => dy.DayType && dy.DayType!=='WorkDay' && !atomsOf(dy).length;
 const dayLabel = dy => { if(Tt.mode!=='actual'||!dy.Date) return ''; const d=dd(dy.Date); return lang==='cs'?d.getDate()+'.'+(d.getMonth()+1)+'.':d.getDate()+'/'+(d.getMonth()+1); };
@@ -733,12 +735,16 @@ function statusBadges(L){
           L.booked&&h('span',{class:'bd ok',title:tr('legCheck')},'✓')];
 }
 function tile(L){
-  const run=isRunning(L);
-  return h('button',{class:'lesson '+L.cls+(run?' run':''),'data-run':runKey(L),onclick:()=>lessonDialog(L),'aria-label':(L.subj?.Name||tr('lessonDef'))+(L.badgeName?' – '+L.badgeName:'')},
+  const run=isRunning(L), aria=(L.subj?.Name||tr('lessonDef'))+(L.badgeName?' – '+L.badgeName:'');
+  if(L.cls==='rm')   // odpadlá hodina: malý čárkovaný box pod aktivní hodinou
+    return h('button',{class:'lesson rm',onclick:()=>lessonDialog(L),'aria-label':aria},
+      h('span',{class:'bd rm',title:L.badgeName},L.badge),
+      (L.subj||L.teacher)&&h('span',{class:'rmt'},[L.subj?.Abbrev,L.teacher?.Abbrev].filter(Boolean).join(' · ')));
+  return h('button',{class:'lesson '+L.cls+(run?' run':''),'data-run':runKey(L),onclick:()=>lessonDialog(L),'aria-label':aria},
     h('span',{class:'lg'},L.gAbbr),h('span',{class:'lr'},L.room?.Abbrev||''),
-    h('span',{class:'ls'},L.subj?.Abbrev||(L.cls==='rm'?'':'?')),h('span',{class:'lt'},L.teacher?.Abbrev||''),
+    h('span',{class:'ls'},L.subj?.Abbrev||'?'),h('span',{class:'lt'},L.teacher?.Abbrev||''),
     h('span',{class:'lb'},h('span',{class:'bl'},L.badge&&h('span',{class:'bd '+L.cls,title:L.badgeName},L.badge)),h('span',{class:'br'},statusBadges(L))),
-    L.cls!=='rm'&&h('span',{class:'bd run',hidden:!run,title:tr('legRun')},'▶'));
+    h('span',{class:'bd run',hidden:!run,title:tr('legRun')},'▶'));
 }
 function absBadge(dy){ const a=absOf(dy); return a&&h('span',{class:'bd abs'+(a.bad?' bad':''),title:tr('absDetail',a.e),style:'margin-top:2px'},'A'+a.total); }
 function ttGrid(I,lessons,days,hours){
@@ -869,7 +875,7 @@ async function timetableView(root){
   catch(e){ busy(false); if(my===Tt.seq&&session) content.replaceChildren(tr('loadTtFail',e.message),h('p',{},h('button',{class:'btn tonal',onclick:()=>reloadCurrent()},tr('retry')))); return; }
   busy(false); if(my!==Tt.seq) return;
   const I=indexTt(data), days=(data.Days||[]).filter(d=>d.DayType!=='Weekend');
-  const lessons=days.map(dy=>atomsOf(dy).filter(a=>I.hours[a.HourId]).sort((x,y)=>I.hours[x.HourId].i-I.hours[y.HourId].i).map(a=>lessonInfo(I,dy,I.hours[a.HourId],a)));
+  const lessons=days.map(dy=>atomsOf(dy).filter(a=>I.hours[a.HourId]).sort((x,y)=>I.hours[x.HourId].i-I.hours[y.HourId].i || gone(x)-gone(y)).map(a=>lessonInfo(I,dy,I.hours[a.HourId],a)));
   Tt.flat=lessons.flat();
   const used=new Set(); days.forEach(dy=>atomsOf(dy).forEach(a=>used.add(a.HourId)));
   const all=data.Hours||[], idx=all.map((x,i)=>used.has(x.Id)?i:-1).filter(i=>i>=0);
