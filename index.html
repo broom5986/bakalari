@@ -133,33 +133,55 @@ main{max-width:960px;margin:0 auto;padding:8px 16px 96px}
 .menu small{display:block;color:var(--on-surface-v)}
 
 /* ===== Rozvrh ===== */
-:root{--ok:light-dark(#3a7d0a,#8fd44a)}
+:root{--ok:light-dark(#4d8a0a,#a3e635);--kc:light-dark(#6d4bd1,#a78bfa);--now:light-dark(#d97706,#ffa726)}
 .seg{display:inline-flex;border:1px solid var(--outline);border-radius:20px;overflow:hidden}
-.seg button{border:0;background:none;height:40px;padding:0 16px;cursor:pointer;font-weight:500;color:var(--on-surface-v)}
+.seg button{border:0;background:none;height:36px;padding:0 14px;cursor:pointer;font-weight:500;color:var(--on-surface-v)}
 .seg button+button{border-left:1px solid var(--outline)}
 .seg button[aria-pressed=true]{background:var(--secondary-c);color:var(--on-secondary-c)}
+.icon-btn[disabled]{opacity:.38;cursor:default}
 .tt-scroll{overflow-x:auto;margin:0 -16px;padding:0 16px 8px}
-.tt{display:grid;grid-template-columns:52px repeat(var(--cols),minmax(104px,1fr));gap:4px;min-width:calc(52px + var(--cols)*108px)}
-.th{display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:12px}
-.th.cur{background:var(--primary-c);color:var(--on-primary-c)}
-.dl{position:sticky;left:0;z-index:2;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px}
-.dl.today{color:var(--primary)}
-.tc{display:flex;flex-direction:column;gap:4px;min-height:84px;background:var(--sc-low);border-radius:12px;padding:2px}
-.lesson{position:relative;flex:1;display:grid;grid-template:"g r" auto "s s" 1fr "t t" auto/1fr auto;align-items:center;min-height:76px;padding:4px 6px;text-align:center;cursor:pointer;
-  border:2px solid transparent;border-radius:10px;background:var(--secondary-c);color:var(--on-secondary-c)}
-.lesson .lg{grid-area:g;text-align:left;font-size:11px;opacity:.8}.lesson .lr{grid-area:r;font-size:11px;opacity:.8}
-.lesson .ls{grid-area:s;font-size:18px;font-weight:500}.lesson .lt{grid-area:t;font-size:12px;opacity:.85}
-.cb{position:absolute;left:4px;bottom:4px;width:18px;height:18px;border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--cbg,var(--primary));color:var(--surface)}
-.sub{border-color:var(--error)!important;--cbg:var(--error)}
-.add{border-color:var(--ok)!important;--cbg:var(--ok)}
-.room{border-color:var(--primary)!important;--cbg:var(--primary)}
-.lesson.rm{background:transparent;border:2px dashed var(--error);--cbg:var(--error)}
+.tt{position:relative;display:grid;gap:4px}
+.th{display:flex;flex-direction:column;align-items:center;padding:2px 0;line-height:18px}
+.th b{font-size:16px;font-weight:500}
+.th .label{font-size:11px;letter-spacing:0;color:var(--on-surface-v)}
+.brkc{border-left:1px dashed var(--outline-v);border-right:1px dashed var(--outline-v);opacity:.7}
+.dl{position:sticky;left:0;z-index:2;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:16px;font-weight:500}
+.dl .label{font-size:11px;line-height:14px;letter-spacing:0;font-weight:400;color:var(--on-surface-v)}
+.dl.today,.dl.today .label{color:var(--now)}
+.tc{display:flex;flex-direction:column;gap:4px;min-height:96px;border-radius:10px}
+.lesson{position:relative;flex:1;display:grid;grid-template:"g r" auto "s s" 1fr "t t" auto "b b" auto/1fr auto;align-items:center;min-height:92px;padding:4px 6px;text-align:center;cursor:pointer;
+  border:2px solid var(--outline-v);border-radius:10px;background:var(--sc);color:var(--on-surface)}
+.lesson .lg{grid-area:g;text-align:left;font-size:12px;opacity:.8}.lesson .lr{grid-area:r;font-size:12px;opacity:.8}
+.lesson .ls{grid-area:s;font-size:22px;line-height:26px;font-weight:500}.lesson .lt{grid-area:t;font-size:13px;opacity:.85}
+.lesson .lb{grid-area:b;display:flex;justify-content:space-between;align-items:center;min-height:20px}
+.lesson .bl,.lesson .br,.brs{display:inline-flex;gap:3px;align-items:center}
+.lesson .bd.run{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
+.lesson.sub,.lesson.room{border-color:var(--error)}
+.lesson.add{border-color:var(--ok)}
+.lesson.rm{background:transparent;border:2px dashed var(--error)}
+.lesson.u0{border-style:dashed}
+.lesson.run{border-color:var(--now)!important;background:color-mix(in srgb,var(--now) 10%,var(--sc))}
+.bd{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 3px;border-radius:4px;font-size:11px;font-weight:700;line-height:1;background:var(--primary);color:var(--surface)}
+.bd.rm,.bd.sub,.bd.room{background:var(--error)}
+.bd.add,.bd.ok{background:var(--ok)}
+.bd.u0{background:var(--outline)}
+.bd.free,.bd.k{background:var(--kc)}
+.bd.abs{background:var(--ok)}.bd.abs.bad{background:var(--error)}
+.bd.hw,.bd.run{background:var(--now)}
+.todayrow{position:absolute;left:0;right:0;z-index:1;pointer-events:none;border:1px solid var(--now);border-radius:12px;background:color-mix(in srgb,var(--now) 6%,transparent)}
+.nowline{position:absolute;top:0;bottom:0;width:2px;z-index:1;pointer-events:none;background:var(--now)}
+.nowline span{position:absolute;top:24px;left:50%;transform:translateX(-50%);padding:1px 6px;border-radius:10px;background:var(--now);color:var(--surface);font-size:11px;font-weight:700}
 .off{display:grid;place-items:center;min-height:56px;border-radius:12px;background:var(--sc);color:var(--on-surface-v)}
 .lrow{width:100%;text-align:left;background:none;border:0;cursor:pointer;border-radius:12px}
 .lrow:hover{background:color-mix(in srgb,var(--on-surface) 6%,transparent)}
+.lrow.run{background:color-mix(in srgb,var(--now) 14%,transparent)}
 .lrow .hr{width:48px;display:flex;flex-direction:column;align-items:center;flex:none}
 .lrow.rm .title{text-decoration:line-through}
-.card.today{border-color:var(--primary);border-width:2px}
+.card.today{border-color:var(--now);border-width:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px 0 5px;border-radius:14px;background:var(--sc)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 16px}
+.lgrid>div{display:flex;align-items:center;gap:12px}
+.ln{display:inline-block;width:28px;border-top:3px solid var(--on-surface-v);flex:none}.ln.dashed{border-top-style:dotted}
 dialog.dlg{border:0;border-radius:28px;background:var(--sc-high);color:var(--on-surface);padding:24px;width:min(560px,calc(100% - 32px))}
 dialog.dlg::backdrop{background:var(--scrim)}
 
@@ -251,7 +273,7 @@ cs:{
  better:' (lepší)', worse:' (horší)', countLbl:'Počet známek', predTitle:'Předvídač', reset:'Vynulovat', addMark:'Přidat známku',
  targetAvg:'Cílový průměr', del:'Smazat',
  days:['Po','Út','St','Čt','Pá','So','Ne'], daysL:['Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota','Neděle'],
- ch:{Removed:['O','Odpadlá hodina'],Canceled:['A','Absence třídy'],Added:['N','Přidaná hodina'],Substitution:['S','Suplování'],RoomChanged:['M','Změna místnosti']},
+ ch:{Removed:['O','Odpadá'],Canceled:['O','Odpadá'],Added:['N','Přidaná hodina'],Substitution:['S','Suplování'],RoomChanged:['M','Změna místnosti']},
  off:{Holiday:'Prázdniny',Celebration:'Státní svátek',DirectorDay:'Ředitelské volno'}, offDef:'Volno',
  lessonDef:'Hodina', noHours:'Žádné hodiny', roomPre:'učebna',
  dTeacher:'Učitel', dRoom:'Učebna', dGroup:'Skupina', dTime:'Čas', dTheme:'Téma hodiny', dHw:'Domácí úkoly',
@@ -259,6 +281,9 @@ cs:{
  wPrev:'Minulý týden', wThis:'Tento týden', wNext:'Příští týden', week:'Týden', segWeek:'Týden', segPerm:'Stálý', segGrid:'Mřížka', segList:'Seznam',
  prevWeekA:'Předchozí týden', nextWeekA:'Další týden', today:'Dnes', loadingTt:'Načítám rozvrh…',
  loadTtFail:m=>'Nepodařilo se načíst rozvrh: '+m, allWeeks:'Všechny týdny', noTt:'Pro tento týden není rozvrh.',
+ legA:'Absence (počet hodin za den)', absDetail:e=>[['Ok','omluveno'],['Missed','neomluveno'],['Unsolved','nevyřízeno'],['Late','pozdě'],['Soon','předčasně'],['School','škola'],['DistanceTeaching','distančně']].filter(([k])=>+e[k]>0).map(([k,l])=>l+' '+e[k]).join(', '),
+ legend:'Legenda', legTitle:'Legenda rozvrhu', legRun:'Hodina probíhá', legO:'Odpadá', legN:'Nová', legS:'Suplování', legM:'Změna místnosti', legCheck:'Zápis v tříd. knize', legHw:'Úkol', legK:'Plánovaná klasifikace', legV:'Volno', legU:'Uvolněn', legActive:'Aktivní hodina', legRemoved:'Odpadnutá hodina',
+ bd:{K:'K',hw:'U',V:'V',U:'U'}, dChgHours:'Dotčené hodiny', dNominal:'podle rozvrhu', dMore:'Další údaje', prevLesson:'Předchozí hodina', nextLesson:'Další hodina',
  noMatch:'Žádná shoda – můžeš zadat celou adresu', fillAll:'Vyplň všechna pole.',
  connFail:'Server se nepodařilo kontaktovat. Zkontroluj adresu školy a připojení.'
 },
@@ -287,7 +312,7 @@ en:{
  better:' (better)', worse:' (worse)', countLbl:'Number of marks', predTitle:'Predictor', reset:'Reset', addMark:'Add grade',
  targetAvg:'Target average', del:'Delete',
  days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], daysL:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
- ch:{Removed:['C','Cancelled lesson'],Canceled:['A','Class absence'],Added:['N','Added lesson'],Substitution:['S','Substitution'],RoomChanged:['R','Room change']},
+ ch:{Removed:['C','Cancelled'],Canceled:['C','Cancelled'],Added:['N','Added lesson'],Substitution:['S','Substitution'],RoomChanged:['R','Room change']},
  off:{Holiday:'Holiday',Celebration:'Public holiday',DirectorDay:"Principal’s day off"}, offDef:'Day off',
  lessonDef:'Lesson', noHours:'No lessons', roomPre:'room',
  dTeacher:'Teacher', dRoom:'Room', dGroup:'Group', dTime:'Time', dTheme:'Lesson topic', dHw:'Homework',
@@ -295,6 +320,9 @@ en:{
  wPrev:'Last week', wThis:'This week', wNext:'Next week', week:'Week', segWeek:'Week', segPerm:'Permanent', segGrid:'Grid', segList:'List',
  prevWeekA:'Previous week', nextWeekA:'Next week', today:'Today', loadingTt:'Loading timetable…',
  loadTtFail:m=>"Couldn’t load the timetable: "+m, allWeeks:'All weeks', noTt:'No timetable for this week.',
+ legA:'Absence (lessons per day)', absDetail:e=>[['Ok','excused'],['Missed','unexcused'],['Unsolved','unresolved'],['Late','late'],['Soon','left early'],['School','school'],['DistanceTeaching','remote']].filter(([k])=>+e[k]>0).map(([k,l])=>l+' '+e[k]).join(', '),
+ legend:'Legend', legTitle:'Timetable legend', legRun:'Lesson in progress', legO:'Cancelled', legN:'New', legS:'Substitution', legM:'Room change', legCheck:'Class book entry', legHw:'Homework', legK:'Planned assessment', legV:'Free', legU:'Excused', legActive:'Active lesson', legRemoved:'Cancelled lesson',
+ bd:{K:'P',hw:'H',V:'F',U:'E'}, dChgHours:'Affected lessons', dNominal:'scheduled', dMore:'Other data', prevLesson:'Previous lesson', nextLesson:'Next lesson',
  noMatch:'No match – you can enter the full address', fillAll:'Fill in all fields.',
  connFail:"Couldn’t reach the server. Check the school address and your connection."
 }};
@@ -328,6 +356,7 @@ const ICONS = {
   prev:'M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z',
   next:'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
   lang:'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 00-1.38-3.56A8.03 8.03 0 0118.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 015.08 16zm2.95-8H5.08a7.987 7.987 0 014.33-3.56A15.65 15.65 0 008.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 01-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z',
+  info:'M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
   theme:'M12 3a9 9 0 100 18 9 9 0 000-18zm0 16V5a7 7 0 010 14z'
 };
 function icon(name){
@@ -356,7 +385,7 @@ let session = store.get();
 /* Offline cache: každý záznam má časovou značku, aby šlo ukázat, jak je starý */
 function cacheSet(key,data){ try{ localStorage.setItem(key,JSON.stringify({t:Date.now(),data})); }catch{} }
 function cacheGet(key){ try{ const v=JSON.parse(localStorage.getItem(key)||'null'); return v&&v.data?v:null; }catch{ return null; } }
-function clearCaches(){ Object.keys(localStorage).filter(k=>k.startsWith('bk_tt:')||k==='bk_cache_marks').forEach(k=>localStorage.removeItem(k)); }
+function clearCaches(){ Object.keys(localStorage).filter(k=>k.startsWith('bk_tt:')||k==='bk_cache_marks'||k==='bk_cache_abs').forEach(k=>localStorage.removeItem(k)); }
 function staleChip(t){
   return h('div',{class:'stale',role:'status'},h('b',{},tr('staleB')),
     tr('staleT',new Date(t).toLocaleString(loc(),{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})));
@@ -446,7 +475,7 @@ const saveSims = () => localStorage.setItem('bk_sim',JSON.stringify(Marks.sims))
 
 function normalizeMarks(data){
   return (data?.Subjects||[]).map(s=>({
-    name:s.Subject?.Name||'?', abbrev:s.Subject?.Abbrev||'',
+    name:s.Subject?.Name||'?', abbrev:s.Subject?.Abbrev||'', sid:String(s.Subject?.Id??'').trim(),
     marks:(s.Marks||[]).map(m=>({
       id:m.Id, date:m.MarkDate, caption:(m.Caption||'').trim(), theme:(m.Theme||'').trim(), type:m.TypeNote||'',
       text:m.MarkText||m.CalculatedMarkText||'', g:parseGrade(m.MarkText||m.CalculatedMarkText),
@@ -639,6 +668,7 @@ async function prefetch(){
       catch(e){ if(!session||e.name==='TypeError') break; }
     }
     if(!Marks.subjects){ try{ cacheSet('bk_cache_marks',await api('/api/3/marks')); }catch{} }
+    try{ cacheSet('bk_cache_abs',await api('/api/3/absence/student')); }catch{}
     const old=iso(addDays(base,-14));   // úklid starých týdnů
     Object.keys(localStorage).filter(k=>/^bk_tt:a:\d{4}-\d\d-\d\d$/.test(k)&&k.slice(6)<'a:'+old).forEach(k=>localStorage.removeItem(k));
   }finally{ prefetching=false; }
@@ -649,104 +679,209 @@ function indexTt(d){
           hours:Object.fromEntries((d.Hours||[]).map((h,i)=>[h.Id,{...h,i}]))};
 }
 const atomsOf = dy => (dy.Atoms||[]).filter(a=>Tt.mode!=='permanent'||!Tt.cycle||!(a.CycleIds||[]).length||a.CycleIds.includes(Tt.cycle));
+const KNOWN = new Set(['Change','CycleIds','GroupIds','HomeworkIds','HourId','RoomId','SubjectId','TeacherId','Theme']);
+const tnorm = t => String(t||'').replace(/\s*[-–]\s*/,'–');
+const NOW = () => { const n=new Date(); return {d:iso(n), m:n.getHours()*60+n.getMinutes()}; };
+function chInfo(ch){
+  if(!ch) return null;
+  const ty=ch.ChangeType, base=tr('ch')[ty]||['!',ty], tn=(ch.TypeName||'')+' '+(ch.TypeAbbrev||'');
+  let letter=base[0], tone=CH_CLS[ty]||'sub';
+  if(/uvoln|excus/i.test(tn)){ letter=tr('bd').U; tone='u0'; }
+  else if(/^\s*volno|^\s*free/i.test(tn)){ letter=tr('bd').V; tone='free'; }
+  return {letter,tone,name:ch.TypeName||base[1]};
+}
+const sameSubj = (ts,ms) => { const id=String(ts.Id??'').trim();
+  return (id&&id===ms.sid) || (ts.Abbrev&&ms.abbrev&&ts.Abbrev.toLowerCase()===ms.abbrev.toLowerCase()) || (ts.Name&&ts.Name===ms.name); };
+/* Plánovaná klasifikace: známka z tohoto předmětu s datem dané hodiny, která ještě nemá známku (nebo je v budoucnu) */
+function plannedFor(I,a,day){
+  if(!Marks.subjects||!day.Date) return [];
+  const ts=I.subj[a.SubjectId]; if(!ts) return [];
+  const d=day.Date.slice(0,10), today=iso(new Date()), out=[];
+  for(const s of Marks.subjects){ if(!sameSubj(ts,s)) continue;
+    for(const m of s.marks) if(String(m.date).slice(0,10)===d && (!String(m.text).trim()||d>today)) out.push(m); }
+  return out;
+}
+const ABS_KEYS=['Unsolved','Ok','Missed','Late','Soon','School','DistanceTeaching'];
+function absOf(dy){
+  const e=Tt.abs&&dy.Date&&Tt.abs[dy.Date.slice(0,10)]; if(!e) return null;
+  const total=ABS_KEYS.reduce((t,k)=>t+(+e[k]||0),0);
+  return total?{e,total,bad:(+e.Missed||0)+(+e.Unsolved||0)>0}:null;
+}
+async function loadAbsence(){
+  if(Tt.absAt&&Date.now()-Tt.absAt<3e5) return;
+  let data;
+  try{ data=await api('/api/3/absence/student'); cacheSet('bk_cache_abs',data); }
+  catch(e){ const c=cacheGet('bk_cache_abs'); if(!c) return; data=c.data; }
+  Tt.abs=Object.fromEntries((data.Absences||[]).map(x=>[String(x.Date).slice(0,10),x])); Tt.absAt=Date.now();
+}
 function lessonInfo(I,day,hour,a){
-  const ch=a.Change, ty=ch?.ChangeType, c=ty?(tr('ch')[ty]||['!',ty]):null, g=(a.GroupIds||[]).map(id=>I.grp[id]).filter(Boolean);
-  return { day,hour,a,ch,cls:ty?(CH_CLS[ty]||'sub'):'',badge:c?c[0]:'',badgeName:c?c[1]:'',
+  const ch=a.Change, ci=chInfo(ch), g=(a.GroupIds||[]).map(id=>I.grp[id]).filter(Boolean);
+  const extra=Object.entries(a).filter(([k,v])=>!KNOWN.has(k)&&(Array.isArray(v)?v.length:v));
+  return { day,hour,a,ch,cls:ci?ci.tone:'',badge:ci?ci.letter:'',badgeName:ci?ci.name:'',
     subj:I.subj[a.SubjectId],teacher:I.teach[a.TeacherId],room:I.room[a.RoomId],grp:g,hw:(a.HomeworkIds||[]).length,
+    booked:!!(a.Theme&&a.Theme.trim())&&!(ci&&ci.tone==='rm'),
+    extra,plannedMarks:plannedFor(I,a,day),
     gAbbr:g.map(x=>x.Abbrev).sort((p,q)=>q.length-p.length)[0]||'' };
 }
 const dayOff = dy => dy.DayDescription || tr('off')[dy.DayType] || tr('offDef');
 const isOff = dy => dy.DayType && dy.DayType!=='WorkDay' && !atomsOf(dy).length;
-const dayLabel = dy => Tt.mode==='actual'&&dy.Date ? shortDate(dd(dy.Date)) : '';
-
+const dayLabel = dy => { if(Tt.mode!=='actual'||!dy.Date) return ''; const d=dd(dy.Date); return lang==='cs'?d.getDate()+'.'+(d.getMonth()+1)+'.':d.getDate()+'/'+(d.getMonth()+1); };
+const runKey = L => (Tt.mode==='actual'&&L.cls!=='rm'&&L.day.Date) ? L.day.Date.slice(0,10)+'|'+L.hour.BeginTime+'|'+L.hour.EndTime : null;
+function isRunning(L){ const k=runKey(L); if(!k) return false; const [d,b,e]=k.split('|'), n=NOW(); return d===n.d&&n.m>=mins(b)&&n.m<mins(e); }
+function statusBadges(L){
+  return [L.plannedMarks.length>0&&h('span',{class:'bd k',title:tr('legK')},tr('bd').K), L.hw>0&&h('span',{class:'bd hw',title:tr('legHw')},tr('bd').hw),
+          L.booked&&h('span',{class:'bd ok',title:tr('legCheck')},'✓')];
+}
 function tile(L){
-  return h('button',{class:'lesson '+L.cls,onclick:()=>lessonDialog(L),'aria-label':(L.subj?.Name||tr('lessonDef'))+(L.badgeName?' – '+L.badgeName:'')},
+  const run=isRunning(L);
+  return h('button',{class:'lesson '+L.cls+(run?' run':''),'data-run':runKey(L),onclick:()=>lessonDialog(L),'aria-label':(L.subj?.Name||tr('lessonDef'))+(L.badgeName?' – '+L.badgeName:'')},
     h('span',{class:'lg'},L.gAbbr),h('span',{class:'lr'},L.room?.Abbrev||''),
     h('span',{class:'ls'},L.subj?.Abbrev||(L.cls==='rm'?'':'?')),h('span',{class:'lt'},L.teacher?.Abbrev||''),
-    L.badge&&h('span',{class:'cb'},L.badge));
+    h('span',{class:'lb'},h('span',{class:'bl'},L.badge&&h('span',{class:'bd '+L.cls,title:L.badgeName},L.badge)),h('span',{class:'br'},statusBadges(L))),
+    L.cls!=='rm'&&h('span',{class:'bd run',hidden:!run,title:tr('legRun')},'▶'));
 }
-function ttGrid(I,days,hours){
-  const now=new Date(), today=iso(now), nm=now.getHours()*60+now.getMinutes(), actual=Tt.mode==='actual';
-  const grid=h('div',{class:'tt',style:'--cols:'+hours.length});
-  const inWeek = actual && days.some(d=>d.Date&&d.Date.slice(0,10)===today);
-  grid.append(h('div',{}));
-  hours.forEach(hr=>grid.append(h('div',{class:'th'+(inWeek&&nm>=mins(hr.BeginTime)&&nm<mins(hr.EndTime)?' cur':'')},
-    h('b',{},hr.Caption),h('span',{class:'label'},hr.BeginTime+'–'+hr.EndTime))));
-  days.forEach(dy=>{
-    const isToday = actual&&dy.Date&&dy.Date.slice(0,10)===today;
-    grid.append(h('div',{class:'dl'+(isToday?' today':'')},h('b',{},tr('days')[dy.DayOfWeek-1]),h('span',{class:'label'},dayLabel(dy))));
-    if(isOff(dy)){ grid.append(h('div',{class:'off',style:'grid-column:span '+hours.length},dayOff(dy))); return; }
-    const as=atomsOf(dy);
-    hours.forEach(hr=>grid.append(h('div',{class:'tc'},as.filter(a=>a.HourId===hr.Id).map(a=>tile(lessonInfo(I,dy,hr,a))))));
+function absBadge(dy){ const a=absOf(dy); return a&&h('span',{class:'bd abs'+(a.bad?' bad':''),title:tr('absDetail',a.e),style:'margin-top:2px'},'A'+a.total); }
+function ttGrid(I,lessons,days,hours){
+  const actual=Tt.mode==='actual', now=NOW(), layout=[];
+  hours.forEach((hr,i)=>{ layout.push({hr}); const nx=hours[i+1]; if(nx&&mins(nx.BeginTime)>mins(hr.EndTime)) layout.push({brk:true,b:mins(hr.EndTime),e:mins(nx.BeginTime)}); });
+  const grid=h('div',{class:'tt',style:'grid-template-columns:42px '+layout.map(c=>c.brk?'12px':'minmax(112px,1fr)').join(' ')+';min-width:'+(42+hours.length*116+(layout.length-hours.length)*16)+'px'});
+  grid._cols=[]; grid.append(h('div',{}));
+  layout.forEach(c=>{
+    const el=c.brk?h('div',{class:'th'}):h('div',{class:'th'},h('b',{},c.hr.Caption),h('span',{class:'label'},c.hr.BeginTime+'–'+c.hr.EndTime));
+    grid.append(el); grid._cols.push({el,b:c.brk?c.b:mins(c.hr.BeginTime),e:c.brk?c.e:mins(c.hr.EndTime)});
+  });
+  days.forEach((dy,di)=>{
+    const isToday=actual&&dy.Date&&dy.Date.slice(0,10)===now.d;
+    const dl=h('div',{class:'dl'+(isToday?' today':'')},h('b',{},tr('days')[dy.DayOfWeek-1]),h('span',{class:'label'},dayLabel(dy)),absBadge(dy));
+    grid.append(dl); if(isToday) grid._today=dl;
+    if(isOff(dy)){ grid.append(h('div',{class:'off',style:'grid-column:span '+layout.length},dayOff(dy))); return; }
+    layout.forEach(c=>grid.append(c.brk?h('div',{class:'brkc'}):h('div',{class:'tc'},lessons[di].filter(L=>L.hour.Id===c.hr.Id).map(tile))));
   });
   return h('div',{class:'tt-scroll'},grid);
 }
-function ttList(I,days){
-  const today=iso(new Date());
-  return h('div',{class:'stack'},days.map(dy=>{
-    const as=atomsOf(dy).filter(a=>I.hours[a.HourId]).sort((a,b)=>I.hours[a.HourId].i-I.hours[b.HourId].i);
-    const isToday=Tt.mode==='actual'&&dy.Date&&dy.Date.slice(0,10)===today;
+/* čára aktuálního času + zvýraznění dnešního řádku (poloha se měří z vykreslených buněk) */
+function positionLine(){
+  const g=document.querySelector('.tt'); if(!g||!g._cols) return;
+  const n=NOW(); let hi=g.querySelector('.todayrow'), ln=g.querySelector('.nowline');
+  if(g._today){ if(!hi){ hi=h('div',{class:'todayrow'}); g.append(hi); }
+    hi.style.top=(g._today.offsetTop-2)+'px'; hi.style.height=(g._today.offsetHeight+4)+'px'; } else if(hi) hi.remove();
+  const col=g._today&&g._cols.find(c=>n.m>=c.b&&n.m<=c.e);
+  if(!col){ if(ln) ln.remove(); g._lineX=null; return; }
+  if(!ln){ ln=h('div',{class:'nowline'},h('span',{},'')); g.append(ln); }
+  const x=col.el.offsetLeft+(col.e>col.b?(n.m-col.b)/(col.e-col.b):0)*col.el.offsetWidth;
+  ln.style.left=(x-1)+'px'; ln.firstChild.textContent=pad(Math.floor(n.m/60))+':'+pad(n.m%60); g._lineX=x;
+}
+function tickNow(){
+  const n=NOW();
+  document.querySelectorAll('[data-run]').forEach(e=>{
+    const [d,b,en]=e.dataset.run.split('|'), on=d===n.d&&n.m>=mins(b)&&n.m<mins(en);
+    e.classList.toggle('run',on); const bd=e.querySelector('.bd.run'); if(bd) bd.hidden=!on;
+  });
+  positionLine();
+}
+window.addEventListener('resize',()=>positionLine());
+
+function ttList(I,lessons,days){
+  const n=NOW();
+  return h('div',{class:'stack'},days.map((dy,di)=>{
+    const ls=lessons[di], isToday=Tt.mode==='actual'&&dy.Date&&dy.Date.slice(0,10)===n.d;
     return h('div',{class:'card'+(isToday?' today':'')},
-      h('div',{class:'title',style:'margin-bottom:8px'},tr('daysL')[dy.DayOfWeek-1]+(dayLabel(dy)?' '+dayLabel(dy):'')),
-      isOff(dy)?h('div',{class:'muted'},dayOff(dy)):!as.length?h('div',{class:'muted'},tr('noHours')):
-      as.map(a=>{ const L=lessonInfo(I,dy,I.hours[a.HourId],a);
-        return h('button',{class:'li lrow '+L.cls,onclick:()=>lessonDialog(L)},
+      h('div',{class:'row',style:'margin-bottom:8px;gap:8px'},h('div',{class:'title'},tr('daysL')[dy.DayOfWeek-1]+(Tt.mode==='actual'&&dy.Date?' '+shortDate(dd(dy.Date)):'')),absBadge(dy),absOf(dy)&&h('span',{class:'label muted'},tr('absDetail',absOf(dy).e))),
+      isOff(dy)?h('div',{class:'muted'},dayOff(dy)):!ls.length?h('div',{class:'muted'},tr('noHours')):
+      ls.map(L=>{ const run=isRunning(L);
+        return h('button',{class:'li lrow '+L.cls+(run?' run':''),'data-run':runKey(L),onclick:()=>lessonDialog(L)},
           h('div',{class:'hr'},h('b',{},L.hour.Caption),h('span',{class:'label muted'},L.hour.BeginTime)),
           h('div',{class:'txt'},h('div',{class:'title'},L.subj?.Name||L.subj?.Abbrev||tr('lessonDef')),
-            h('div',{class:'muted'},[L.teacher?.Name,L.room&&(tr('roomPre')+' '+L.room.Abbrev),L.grp.length&&L.gAbbr].filter(Boolean).join(' · '))),
-          L.badge&&h('span',{class:'badge t'},L.badgeName)); }));
+            h('div',{class:'muted'},[L.teacher?.Name,L.room&&(tr('roomPre')+' '+L.room.Abbrev),L.grp.length&&L.gAbbr,L.badgeName].filter(Boolean).join(' · '))),
+          h('span',{class:'brs'},L.badge&&h('span',{class:'bd '+L.cls,title:L.badgeName},L.badge),statusBadges(L),
+            L.cls!=='rm'&&h('span',{class:'bd run',hidden:!run,title:tr('legRun')},'▶'))); }));
   }));
 }
 let dlg;
+function getDlg(){ if(!dlg){ dlg=h('dialog',{class:'dlg'}); dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); }); document.body.append(dlg); } return dlg; }
+const pill = (cls,letter,text) => h('span',{class:'pill'},h('span',{class:'bd '+cls},letter),text);
 function lessonDialog(L){
-  if(!dlg){ dlg=h('dialog',{class:'dlg'}); dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); }); document.body.append(dlg); }
-  const when = tr('hourOrd',L.hour.Caption)+' · '+L.hour.BeginTime+'–'+L.hour.EndTime+(Tt.mode==='actual'&&L.day.Date?' · '+tr('daysL')[L.day.DayOfWeek-1]+' '+shortDate(dd(L.day.Date)):'');
+  const d=getDlg(), flat=Tt.flat||[], i=flat.indexOf(L), go=k=>{ if(flat[i+k]) lessonDialog(flat[i+k]); };
+  const nom=tnorm(L.hour.BeginTime+'-'+L.hour.EndTime), act=L.ch&&L.ch.Time?tnorm(L.ch.Time):'', tm=act||nom;   // skutečný čas změny
+  const dayTxt=tr('daysL')[L.day.DayOfWeek-1]+(Tt.mode==='actual'&&L.day.Date?' '+shortDate(dd(L.day.Date)):'');
   const rows=[[tr('dTeacher'),L.teacher?.Name],[tr('dRoom'),L.room&&(L.room.Abbrev+(L.room.Name?' – '+L.room.Name:''))],
-    [tr('dGroup'),L.grp.map(g=>g.Name||g.Abbrev).join(', ')],[tr('dTime'),when],[tr('dTheme'),L.a.Theme],[tr('dHw'),L.hw?String(L.hw):'']].filter(r=>r[1]);
-  dlg.replaceChildren(
-    h('div',{class:'headline'},L.subj?.Name||tr('lessonDef')),
-    L.badge&&h('div',{class:'card',style:'margin-top:12px;border:0;background:var('+(L.cls==='rm'?'--error-c':'--tertiary-c')+')'},
-      h('b',{},L.badgeName),L.ch?.Description&&h('div',{},L.ch.Description)),
-    h('div',{class:'stack',style:'margin-top:16px'},rows.map(([k,v])=>h('div',{},h('div',{class:'label muted'},k),h('div',{},v)))),
+    [tr('dGroup'),L.grp.map(g=>g.Name||g.Abbrev).join(', ')],
+    [tr('dTime'),tr('hourOrd',L.hour.Caption)+' · '+tm+(act&&act!==nom?' ('+tr('dNominal')+' '+nom+')':'')],
+    [tr('dChgHours'),L.ch?.Hours],[tr('dTheme'),L.a.Theme],[tr('dHw'),L.hw?String(L.hw):''],
+    [tr('legK'),L.plannedMarks.map(m=>(m.caption||m.theme||m.type||tr('markDef'))+' · '+tr('wBadge',m.w)).join('\n')],
+    [tr('dMore'),L.extra.map(([k,v])=>k+': '+(typeof v==='object'?JSON.stringify(v):v)).join('\n')]].filter(r=>r[1]);
+  const pills=[L.badge&&pill(L.cls,L.badge,L.badgeName),isRunning(L)&&pill('run','▶',tr('legRun')),L.booked&&pill('ok','✓',tr('legCheck')),
+    L.hw>0&&pill('hw',tr('bd').hw,tr('legHw')),L.plannedMarks.length>0&&pill('k',tr('bd').K,tr('legK'))].filter(Boolean);
+  d.replaceChildren(
+    h('div',{class:'headline',style:'font-size:22px;line-height:28px'},L.ch?.Description||L.subj?.Name||tr('lessonDef')),
+    L.ch?.Description&&L.subj&&h('div',{class:'muted'},L.subj.Name),
+    h('div',{class:'row',style:'gap:4px;margin:12px 0;flex-wrap:nowrap'},
+      h('button',{class:'icon-btn','aria-label':tr('prevLesson'),disabled:i<=0,onclick:()=>go(-1)},icon('prev')),
+      h('div',{class:'title',style:'flex:1;text-align:center'},dayTxt+' · '+tm),
+      h('button',{class:'icon-btn','aria-label':tr('nextLesson'),disabled:i<0||i>=flat.length-1,onclick:()=>go(1)},icon('next'))),
+    pills.length&&h('div',{class:'chips',style:'margin-bottom:16px'},pills),
+    h('div',{class:'stack'},rows.map(([k,v])=>h('div',{},h('div',{class:'label muted'},k),h('div',{style:'white-space:pre-wrap'},v)))),
     h('details',{style:'margin-top:16px'},h('summary',{class:'label muted',style:'cursor:pointer'},tr('tech')),h('pre',{style:'white-space:pre-wrap;font-size:11px;overflow:auto;max-height:200px'},JSON.stringify(L.a,null,1))),
-    h('div',{class:'row',style:'justify-content:flex-end;margin-top:24px'},h('button',{class:'btn text',onclick:()=>dlg.close()},tr('close'))));
-  dlg.showModal();
+    h('div',{class:'row',style:'justify-content:flex-end;margin-top:24px'},h('button',{class:'btn text',onclick:()=>d.close()},tr('close'))));
+  if(!d.open) d.showModal();
+}
+function legendDialog(){
+  const d=getDlg(), c=tr('ch');
+  const items=[['run','▶','legRun'],['rm',c.Removed[0],'legO'],['add',c.Added[0],'legN'],['sub',c.Substitution[0],'legS'],['room',c.RoomChanged[0],'legM'],
+    ['ok','✓','legCheck'],['abs','A','legA'],['hw',tr('bd').hw,'legHw'],['k',tr('bd').K,'legK'],['free',tr('bd').V,'legV'],['u0',tr('bd').U,'legU']];
+  d.replaceChildren(h('div',{class:'headline',style:'font-size:22px;margin-bottom:16px'},tr('legTitle')),
+    h('div',{class:'lgrid'},items.map(([cls,l,k])=>h('div',{},h('span',{class:'bd '+cls},l),tr(k))),
+      h('div',{},h('span',{class:'ln'}),tr('legActive')),h('div',{},h('span',{class:'ln dashed'}),tr('legRemoved'))),
+    h('div',{class:'row',style:'justify-content:flex-end;margin-top:24px'},h('button',{class:'btn text',onclick:()=>d.close()},tr('close'))));
+  d.showModal();
 }
 
 function ttToolbar(root){
   const re=()=>timetableView(root);
-  const seg=(opts,cur,on)=>h('div',{class:'seg'},opts.map(([v,l])=>h('button',{'aria-pressed':String(cur===v),onclick:()=>on(v)},l)));
-  const wk=Tt.mode==='actual', diff=Math.round((Tt.start-mondayOf(new Date()))/6048e5);
+  const wk=Tt.mode==='actual', cur=mondayOf(new Date()), diff=Math.round((Tt.start-cur)/6048e5);
   const rel=({'-1':tr('wPrev'),'0':tr('wThis'),'1':tr('wNext')})[diff];
-  return h('div',{class:'row sb',style:'margin-bottom:16px'},
-    seg([['actual',tr('segWeek')],['permanent',tr('segPerm')]],Tt.mode,v=>{Tt.mode=v;re();}),
-    wk&&h('div',{class:'row',style:'gap:0'},
-      h('button',{class:'icon-btn','aria-label':tr('prevWeekA'),onclick:()=>{Tt.start=addDays(Tt.start,-7);re();}},icon('prev')),
-      h('div',{style:'text-align:center;min-width:150px'},h('div',{class:'title'},rel||tr('week')),h('div',{class:'label muted'},shortDate(Tt.start)+' – '+shortDate(addDays(Tt.start,4)))),
-      h('button',{class:'icon-btn','aria-label':tr('nextWeekA'),onclick:()=>{Tt.start=addDays(Tt.start,7);re();}},icon('next')),
-      diff!==0&&h('button',{class:'btn text',onclick:()=>{Tt.start=null;initTtStart();re();}},tr('today'))),
-    seg([['grid',tr('segGrid')],['list',tr('segList')]],Tt.view,v=>{Tt.view=v;localStorage.setItem('bk_tt_view',v);re();}));
+  const chip=(label,on,fn)=>h('button',{class:'chip','aria-pressed':String(on),onclick:fn},label);
+  const seg=(opts,cu,on)=>h('div',{class:'seg'},opts.map(([v,l])=>h('button',{'aria-pressed':String(cu===v),onclick:()=>on(v)},l)));
+  return h('div',{style:'margin-bottom:12px'},
+    h('div',{class:'row',style:'gap:8px;margin-bottom:12px'},
+      chip(tr('wThis'),wk&&diff===0,()=>{Tt.mode='actual';Tt.start=cur;re();}),
+      chip(tr('wNext'),wk&&diff===1,()=>{Tt.mode='actual';Tt.start=addDays(cur,7);re();}),
+      chip(tr('segPerm'),!wk,()=>{Tt.mode='permanent';re();}),
+      h('button',{class:'btn text',style:'margin-left:auto',onclick:legendDialog},icon('info'),tr('legend'))),
+    h('div',{class:'row sb'},
+      wk?h('div',{class:'row',style:'gap:0'},
+        h('button',{class:'icon-btn','aria-label':tr('prevWeekA'),onclick:()=>{Tt.start=addDays(Tt.start,-7);re();}},icon('prev')),
+        h('div',{style:'text-align:center;min-width:128px'},h('div',{class:'title'},rel||tr('week')),h('div',{class:'label muted'},shortDate(Tt.start)+' – '+shortDate(addDays(Tt.start,4)))),
+        h('button',{class:'icon-btn','aria-label':tr('nextWeekA'),onclick:()=>{Tt.start=addDays(Tt.start,7);re();}},icon('next')),
+        diff!==0&&h('button',{class:'btn text',onclick:()=>{Tt.start=cur;re();}},tr('today'))):h('div',{}),
+      seg([['grid',tr('segGrid')],['list',tr('segList')]],Tt.view,v=>{Tt.view=v;localStorage.setItem('bk_tt_view',v);re();})));
 }
 function initTtStart(){ if(Tt.start) return; const n=new Date(); let m=mondayOf(n); if(n.getDay()===0||n.getDay()===6) m=addDays(m,7); Tt.start=m; }
 
 async function timetableView(root){
-  initTtStart();
+  initTtStart(); clearInterval(Tt.timer);
   const my=++Tt.seq, content=h('div',{class:'empty'},tr('loadingTt'));
   root.replaceChildren(ttToolbar(root),content);
   busy(true);
   let data,res;
-  try{ res=await loadTt(); data=res.data; }
+  const side=Promise.all([Marks.subjects?null:loadMarks().catch(()=>{}), loadAbsence().catch(()=>{})]);
+  try{ res=await loadTt(); data=res.data; await side; }
   catch(e){ busy(false); if(my===Tt.seq&&session) content.replaceChildren(tr('loadTtFail',e.message),h('p',{},h('button',{class:'btn tonal',onclick:()=>reloadCurrent()},tr('retry')))); return; }
   busy(false); if(my!==Tt.seq) return;
   const I=indexTt(data), days=(data.Days||[]).filter(d=>d.DayType!=='Weekend');
+  const lessons=days.map(dy=>atomsOf(dy).filter(a=>I.hours[a.HourId]).sort((x,y)=>I.hours[x.HourId].i-I.hours[y.HourId].i).map(a=>lessonInfo(I,dy,I.hours[a.HourId],a)));
+  Tt.flat=lessons.flat();
   const used=new Set(); days.forEach(dy=>atomsOf(dy).forEach(a=>used.add(a.HourId)));
   const all=data.Hours||[], idx=all.map((x,i)=>used.has(x.Id)?i:-1).filter(i=>i>=0);
   const hours=idx.length?all.slice(Math.min(...idx),Math.max(...idx)+1):[];
   const cyc=Tt.mode==='permanent'&&(data.Cycles||[]).length>1?h('div',{class:'chips',style:'margin-bottom:16px'},
     [['',tr('allWeeks')],...data.Cycles.map(c=>[c.Id,c.Name||c.Abbrev])].map(([v,l])=>
       h('button',{class:'chip','aria-pressed':String(Tt.cycle===v),onclick:()=>{Tt.cycle=v;timetableView(root);}},l))):null;
-  content.replaceChildren(...[res.at&&staleChip(res.at),cyc, days.length?(Tt.view==='grid'&&hours.length?ttGrid(I,days,hours):ttList(I,days)):h('div',{class:'empty'},tr('noTt'))].filter(Boolean));
+  content.replaceChildren(...[res.at&&staleChip(res.at),cyc,days.length?(Tt.view==='grid'&&hours.length?ttGrid(I,lessons,days,hours):ttList(I,lessons,days)):h('div',{class:'empty'},tr('noTt'))].filter(Boolean));
   content.className='';
+  requestAnimationFrame(()=>{ positionLine(); const g=document.querySelector('.tt'), sc=document.querySelector('.tt-scroll');
+    if(g&&sc&&g._lineX!=null) sc.scrollLeft=Math.max(0,g._lineX-sc.clientWidth/3); });
+  Tt.timer=setInterval(tickNow,30000);
 }
 
 registerModule({id:'marks',tk:'mMarks',icon:'star',render:marksView,ready:true,
@@ -769,6 +904,7 @@ function route(){
   $('login').hidden=true; $('shell').hidden=false;
   const parts = location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent);
   const m = modules.find(x=>x.id===parts[0]) || modules[0];
+  if(m.id!=='timetable') clearInterval(Tt.timer);
   buildNav(m.id);
   $('pageTitle').textContent = tr(m.tk);
   $('whoUser').textContent = session.username || tr('signedUser');
